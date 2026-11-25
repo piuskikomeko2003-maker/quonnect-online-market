@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quonnect Market — Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-900:#0B3B33; --teal-700:#0F5C50; --teal-500:#17836F; --teal-100:#DCEFE9;
+    --sand:#F6F2E9; --sand-2:#EFE8D8; --lime:#C8E86B; --ink:#16211D; --muted:#5C6B65; --line:#DDD5C2;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Inter',sans-serif; color:var(--ink); background:var(--sand); padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);}
+  h1,h2,h3{font-family:'Fraunces',serif;}
+  img{max-width:100%;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 20px;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---- Top bar ---- */
+  header.top{position:sticky; top:0; z-index:20; background:var(--sand); border-bottom:1px solid var(--line); top:env(safe-area-inset-top,0px);}
+  .topbar-inner{display:flex; align-items:center; justify-content:space-between; padding:16px 20px; max-width:1100px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:8px; font-family:'Fraunces',serif; font-weight:600; font-size:20px; color:var(--teal-900);}
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--lime); display:inline-block;}
+  .backbtn{font-size:14px; color:var(--teal-700); font-weight:600; display:flex; align-items:center; gap:6px;}
+
+  /* ============ VIEW: HOME ============ */
+  #view-home{display:block;}
+  .hero{background:var(--teal-900); color:white; border-radius:0 0 28px 28px; padding:44px 0 34px;}
+  .hero .wrap{display:grid; gap:18px;}
+  .hero-label{color:var(--lime); font-size:14px; font-weight:600;}
+  .hero h1{font-size:clamp(30px,6vw,44px); line-height:1.08; font-weight:600; max-width:480px;}
+  .hero p{color:#CFE3DD; max-width:420px; line-height:1.55; font-size:15px;}
+  .hero-search{margin-top:6px; display:flex; background:white; border-radius:999px; padding:6px 6px 6px 18px; max-width:460px; align-items:center; gap:8px;}
+  .hero-search input{border:none; outline:none; flex:1; font-size:14px; font-family:inherit; padding:8px 0;}
+  .hero-search button{background:var(--teal-700); color:white; border:none; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:600;}
+
+  .section{padding:38px 0 8px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px;}
+  .section-head h2{font-size:22px; font-weight:600;}
+  .section-head .sub{color:var(--muted); font-size:13px;}
+
+  .cats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .cat-card{background:white; border:1px solid var(--line); border-radius:var(--radius); padding:16px 10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; transition:border-color .15s;}
+  .cat-card:hover{border-color:var(--teal-500);}
+  .cat-ic{width:42px; height:42px; border-radius:50%; background:var(--teal-100); display:flex; align-items:center; justify-content:center; font-size:19px;}
+  .cat-card span{font-size:12.5px; font-weight:600; color:var(--teal-900);}
+
+  .prod-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .prod-card{background:white; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; cursor:pointer; transition:transform .15s, box-shadow .15s;}
+  .prod-card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(11,59,51,.1);}
+  .prod-thumb{aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:40px; position:relative;}
+  .trend-badge{position:absolute; top:9px; left:9px; background:var(--teal-900); color:var(--lime); font-size:10.5px; font-weight:700; padding:4px 9px; border-radius:999px;}
+  .prod-body{padding:12px 13px 14px; display:flex; flex-direction:column; gap:4px;}
+  .prod-vendor{font-size:11px; color:var(--teal-700); font-weight:600;}
+  .prod-name{font-size:14px; font-weight:600; line-height:1.3;}
+  .prod-price{font-size:14.5px; font-weight:700; color:var(--teal-900); margin-top:2px;}
+
+  footer.foot{margin-top:50px; padding:30px 0 50px; text-align:center; color:var(--muted); font-size:13px;}
+
+  /* ============ VIEW: PRODUCT ============ */
+  #view-product{display:none;}
+  .pd-wrap{padding:26px 0 10px;}
+  .pd-grid{display:grid; grid-template-columns:1fr 1fr; gap:38px; align-items:start;}
+  .pd-image{aspect-ratio:1/1; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:92px;}
+  .pd-vendor-chip{display:inline-flex; align-items:center; gap:8px; background:var(--teal-100); color:var(--teal-900); font-size:12.5px; font-weight:600; padding:6px 12px 6px 6px; border-radius:999px; margin-bottom:14px;}
+  .pd-vendor-chip .av{width:22px; height:22px; border-radius:50%; background:var(--teal-700); color:white; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;}
+  .pd-title{font-size:28px; font-weight:600; line-height:1.15; margin-bottom:8px;}
+  .pd-price{font-size:24px; font-weight:700; color:var(--teal-900); margin-bottom:14px;}
+  .pd-desc{color:var(--muted); line-height:1.6; font-size:14.5px; margin-bottom:22px;}
+  .pd-actions{display:flex; gap:10px; margin-bottom:22px;}
+  .btn-primary{background:var(--teal-700); color:white; border:none; border-radius:10px; padding:14px 22px; font-weight:600; font-size:14.5px; flex:1;}
+  .btn-outline{background:white; color:var(--teal-900); border:1.5px solid var(--teal-900); border-radius:10px; padding:14px 18px; font-weight:600; font-size:14.5px;}
+  .pd-connect{background:white; border:1px solid var(--line); border-radius:var(--radius); padding:18px; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .pd-connect-info{display:flex; align-items:center; gap:12px;}
+  .pd-connect-info .av{width:46px; height:46px; border-radius:50%; background:var(--teal-700); color:white; display:flex; align-items:center; justify-content:center; font-weight:700;}
+  .pd-connect-info .nm{font-weight:600; font-size:14.5px;}
+  .pd-connect-info .loc{font-size:12.5px; color:var(--muted);}
+  .visit-link{font-size:13.5px; font-weight:600; color:var(--teal-700); white-space:nowrap;}
+
+  .variant-group{margin-bottom:16px;}
+  .variant-label{font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:8px;}
+  .variant-label .val{color:var(--ink); font-weight:700;}
+  .size-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .size-pill{border:1.5px solid var(--line); background:white; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--ink);}
+  .size-pill.active{border-color:var(--teal-900); background:var(--teal-900); color:white;}
+  .color-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .swatch{width:30px; height:30px; border-radius:50%; border:2px solid transparent; box-shadow:0 0 0 1px var(--line); cursor:pointer;}
+  .swatch.active{border-color:white; box-shadow:0 0 0 2px var(--teal-900);}
+
+  .order-form{background:white; border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-top:22px; display:none;}
+  .order-form.open{display:block;}
+  .order-form h3{font-size:16px; margin-bottom:14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:5px;}
+  .field input{width:100%; border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:14px; font-family:inherit;}
+
+  .rec-section{margin-top:44px;}
+
+  /* ============ VIEW: VENDOR STALL ============ */
+  #view-vendor{display:none;}
+  .stall-hero{background:linear-gradient(135deg,var(--teal-900),var(--teal-700)); color:white; border-radius:0 0 26px 26px; padding:36px 0 30px;}
+  .stall-top{display:flex; align-items:center; gap:16px;}
+  .stall-av{width:64px; height:64px; border-radius:50%; background:var(--lime); color:var(--teal-900); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; flex-shrink:0;}
+  .stall-name{font-size:24px; font-weight:600; font-family:'Fraunces',serif;}
+  .stall-loc{color:#CFE3DD; font-size:13px; margin-top:3px;}
+  .stall-desc{color:#CFE3DD; font-size:14px; max-width:520px; margin-top:14px; line-height:1.55;}
+  .stall-socials{display:flex; gap:10px; margin-top:16px;}
+  .soc{width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font-size:15px; border:1px solid rgba(255,255,255,.25);}
+  .stall-cta{margin-top:18px; display:flex; gap:10px;}
+  .stall-cta button{border-radius:999px; padding:11px 20px; font-size:13.5px; font-weight:600; border:none;}
+  .cta-call{background:var(--lime); color:var(--teal-900);}
+  .cta-msg{background:rgba(255,255,255,.14); color:white; border:1px solid rgba(255,255,255,.3) !important;}
+
+  .stall-tabs{display:flex; gap:8px; margin:24px 0 18px; flex-wrap:wrap;}
+  .tab{padding:8px 16px; border-radius:999px; border:1px solid var(--line); font-size:13px; font-weight:600; background:white; color:var(--muted);}
+  .tab.active{background:var(--teal-900); color:white; border-color:var(--teal-900);}
+
+  @media (max-width:760px){
+    .cats{grid-template-columns:repeat(2,1fr);}
+    .prod-grid{grid-template-columns:repeat(2,1fr);}
+    .pd-grid{grid-template-columns:1fr; gap:20px;}
+    .stall-top{align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>Quonnect Market</div>
+    <a class="backbtn" id="nav-back" style="display:none" onclick="goHome()">← Back to market</a>
+  </div>
+</header>
+
+<!-- ============ HOME / MARKETPLACE ============ -->
+<div id="view-home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-label">Kampala · Jinja · Mbarara</div>
+      <h1>Local stalls, one marketplace.</h1>
+      <p>Browse real vendors from Quonnect Market Day, order directly, and connect with the person behind the stall.</p>
+      <div class="hero-search">
+        <input type="text" placeholder="Search products or vendor stalls...">
+        <button>Search</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head"><h2>Browse by category</h2></div>
+    <div class="cats">
+      <div class="cat-card"><div class="cat-ic">🧺</div><span>Fresh Produce</span></div>
+      <div class="cat-card"><div class="cat-ic">👗</div><span>Fashion</span></div>
+      <div class="cat-card"><div class="cat-ic">🧴</div><span>Beauty & Care</span></div>
+      <div class="cat-card"><div class="cat-ic">🏺</div><span>Home & Craft</span></div>
+      <div class="cat-card"><div class="cat-ic">🍯</div><span>Foods & Snacks</span></div>
+      <div class="cat-card"><div class="cat-ic">👜</div><span>Accessories</span></div>
+      <div class="cat-card"><div class="cat-ic">🧵</div><span>Textiles</span></div>
+      <div class="cat-card"><div class="cat-ic">➕</div><span>All Categories</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <h2>🔥 Trending this week</h2>
+      <div class="sub">Most ordered across all stalls</div>
+    </div>
+    <div class="prod-grid" id="trending-grid"></div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <h2>From stalls near you</h2>
+      <div class="sub">Tap a product to view details</div>
+    </div>
+    <div class="prod-grid" id="home-grid"></div>
+  </section>
+
+  <footer class="foot wrap">Quonnect Market — connecting Uganda's local vendors to buyers, directly.</footer>
+</div>
+
+<!-- ============ PRODUCT VIEW ============ -->
+<div id="view-product">
+  <div class="wrap pd-wrap">
+    <div class="pd-grid">
+      <div class="pd-image" id="pd-image"></div>
+      <div>
+        <div class="pd-vendor-chip" id="pd-vendor-chip" onclick="openVendor(currentProduct.vendorId)"></div>
+        <h1 class="pd-title" id="pd-title"></h1>
+        <div class="pd-price" id="pd-price"></div>
+        <div id="pd-variants"></div>
+        <p class="pd-desc" id="pd-desc"></p>
+        <div class="pd-actions">
+          <button class="btn-primary" onclick="toggleOrderForm()">Order this item</button>
+          <button class="btn-outline" onclick="openVendor(currentProduct.vendorId)">Visit stall</button>
+        </div>
+        <div class="pd-connect">
+          <div class="pd-connect-info">
+            <div class="av" id="pd-connect-av"></div>
+            <div>
+              <div class="nm" id="pd-connect-name"></div>
+              <div class="loc" id="pd-connect-loc"></div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="visit-link" id="pd-connect-phone" style="display:block; margin-bottom:4px;"></div>
+            <a class="visit-link" style="font-weight:500; color:var(--muted); font-size:12.5px;" onclick="openVendor(currentProduct.vendorId)">Visit full stall →</a>
+          </div>
+        </div>
+
+        <div class="order-form" id="order-form">
+          <h3>Place your order</h3>
+          <div class="field"><label>Your name</label><input type="text" placeholder="e.g. Sarah Nakato"></div>
+          <div class="field"><label>Phone number</label><input type="tel" placeholder="e.g. 0700 000 000"></div>
+          <div class="field"><label>Quantity</label><input type="number" value="1" min="1"></div>
+          <button class="btn-primary" style="width:100%">Confirm order & notify vendor</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-section">
+      <div class="section-head">
+        <h2 id="rec-title">More from this stall</h2>
+        <div class="sub"></div>
+      </div>
+      <div class="prod-grid" id="rec-grid"></div>
+    </div>
+    <footer class="foot">Quonnect Market — connecting Uganda's local vendors to buyers, directly.</footer>
+  </div>
+</div>
+
+<!-- ============ VENDOR STALL ============ -->
+<div id="view-vendor">
+  <section class="stall-hero">
+    <div class="wrap">
+      <div class="stall-top">
+        <div class="stall-av" id="v-av"></div>
+        <div>
+          <div class="stall-name" id="v-name"></div>
+          <div class="stall-loc" id="v-loc"></div>
+        </div>
+      </div>
+      <p class="stall-desc" id="v-desc"></p>
+      <div class="stall-socials">
+        <div class="soc">📸</div><div class="soc">📘</div><div class="soc">🐦</div><div class="soc">💬</div>
+      </div>
+      <div class="stall-cta">
+        <button class="cta-call">📞 Call vendor</button>
+        <button class="cta-msg">💬 WhatsApp</button>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="stall-tabs">
+      <div class="tab active">All items</div>
+      <div class="tab">Fresh Produce</div>
+      <div class="tab">Beauty</div>
+      <div class="tab">Fashion</div>
+    </div>
+    <div class="prod-grid" id="v-grid"></div>
+    <footer class="foot">Quonnect Market — connecting Uganda's local vendors to buyers, directly.</footer>
+  </div>
+</div>
+
+<script>
+const bg = i => ['#DCEFE9','#F0E9D2','#E4EFD9','#EADCC7'][i%4];
+
+const vendors = {
+  v1:{name:'Nakato Fresh Foods', loc:'Nakawa Market, Kampala', initials:'NF', phone:'+256 700 112 233',
+      desc:"Family-run fresh produce stall serving Nakawa for 6 years. Farm-sourced daily, no middlemen."},
+  v2:{name:'Amina Beauty Bar', loc:'Jinja Main Street', initials:'AB', phone:'+256 772 445 901',
+      desc:'Handmade skincare and beauty essentials, made with local shea and coconut oil.'},
+  v3:{name:'Kato Textiles & Craft', loc:'Mbarara Central', initials:'KT', phone:'+256 782 990 214',
+      desc:'Handwoven textiles, baskets, and home craft pieces made by local artisans.'},
+};
+
+const products = [
+  {id:'p1', vendorId:'v1', name:'Sweet Ripe Matooke Bunch', price:'UGX 15,000', icon:'🍌', desc:'Freshly harvested matooke, picked this morning from our partner farm in Mukono. Sold per full bunch.', trending:true, orders:142},
+  {id:'p2', vendorId:'v1', name:'Organic Tomatoes (2kg)', price:'UGX 6,000', icon:'🍅', desc:'Vine-ripened organic tomatoes, no pesticides. Great for stews and sauces.'},
+  {id:'p3', vendorId:'v2', name:'Shea & Coconut Body Butter', price:'UGX 22,000', icon:'🧴', desc:'Whipped shea and coconut body butter, handmade in small batches. 250ml jar.', trending:true, orders:98},
+  {id:'p4', vendorId:'v2', name:'Natural Black Soap Bar', price:'UGX 8,500', icon:'🧼', desc:'Traditional African black soap, made with cocoa pod ash and shea butter.'},
+  {id:'p5', vendorId:'v3', name:'Handwoven Raffia Basket', price:'UGX 35,000', icon:'🧺', desc:'Large handwoven raffia storage basket, made by artisans in Mbarara.', trending:true, orders:76, sizes:['Small','Medium','Large'], colors:[{n:'Natural',h:'#D8C79A'},{n:'Rust',h:'#B5583A'},{n:'Forest',h:'#3D5C42'}]},
+  {id:'p6', vendorId:'v3', name:'Barkcloth Table Runner', price:'UGX 28,000', icon:'🧵', desc:'Traditional Ugandan barkcloth table runner, naturally dyed and sun-dried.', sizes:['1.5m','2m','2.5m'], colors:[{n:'Earth Brown',h:'#7A4A2B'},{n:'Charcoal',h:'#3A3A3A'},{n:'Cream',h:'#EFE6D4'}]},
+  {id:'p7', vendorId:'v1', name:'Passion Fruit (dozen)', price:'UGX 9,000', icon:'🍈', desc:'Sweet, tangy passion fruit sold by the dozen. In season now.', trending:true, orders:64},
+  {id:'p8', vendorId:'v2', name:'Rose Clay Face Mask', price:'UGX 14,000', icon:'🌸', desc:'Pink clay face mask blended with rosewater, for a natural glow.'},
+];
+
+let currentProduct = null;
+let selectedSize = null;
+let selectedColor = null;
+
+function variantsHTML(p){
+  let html = '';
+  if(p.sizes){
+    html += `<div class="variant-group"><div class="variant-label">Size: <span class="val" id="size-val">${p.sizes[0]}</span></div><div class="size-row">`;
+    html += p.sizes.map((s,i)=>`<button class="size-pill ${i===0?'active':''}" onclick="pickSize('${s}',this)">${s}</button>`).join('');
+    html += `</div></div>`;
+  }
+  if(p.colors){
+    html += `<div class="variant-group"><div class="variant-label">Colour: <span class="val" id="color-val">${p.colors[0].n}</span></div><div class="color-row">`;
+    html += p.colors.map((c,i)=>`<div class="swatch ${i===0?'active':''}" style="background:${c.h}" title="${c.n}" onclick="pickColor('${c.n}',this)"></div>`).join('');
+    html += `</div></div>`;
+  }
+  return html;
+}
+function pickSize(s, el){
+  selectedSize = s;
+  document.getElementById('size-val').textContent = s;
+  el.parentElement.querySelectorAll('.size-pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function pickColor(c, el){
+  selectedColor = c;
+  document.getElementById('color-val').textContent = c;
+  el.parentElement.querySelectorAll('.swatch').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function cardHTML(p, i){
+  const badge = p.trending ? `<div class="trend-badge">${p.orders} orders</div>` : '';
+  return `<div class="prod-card" onclick="openProduct('${p.id}')">
+    <div class="prod-thumb" style="background:${bg(i)}">${badge}${p.icon}</div>
+    <div class="prod-body">
+      <div class="prod-vendor">${vendors[p.vendorId].name}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-price">${p.price}</div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('home-grid').innerHTML = products.map(cardHTML).join('');
+document.getElementById('trending-grid').innerHTML = products.filter(p=>p.trending).map(cardHTML).join('');
+
+function setView(id){
+  ['view-home','view-product','view-vendor'].forEach(v=>document.getElementById(v).style.display = (v===id ? 'block':'none'));
+  document.getElementById('nav-back').style.display = (id==='view-home') ? 'none' : 'flex';
+  window.scrollTo(0,0);
+}
+
+function goHome(){ setView('view-home'); }
+
+function openProduct(id){
+  const p = products.find(x=>x.id===id);
+  currentProduct = p;
+  selectedSize = p.sizes ? p.sizes[0] : null;
+  selectedColor = p.colors ? p.colors[0].n : null;
+  const v = vendors[p.vendorId];
+  document.getElementById('pd-image').style.background = bg(0);
+  document.getElementById('pd-image').textContent = p.icon;
+  document.getElementById('pd-image').style.fontSize = '92px';
+  document.getElementById('pd-vendor-chip').innerHTML = `<span class="av">${v.initials}</span> ${v.name}`;
+  document.getElementById('pd-title').textContent = p.name;
+  document.getElementById('pd-price').textContent = p.price;
+  document.getElementById('pd-variants').innerHTML = variantsHTML(p);
+  document.getElementById('pd-desc').textContent = p.desc;
+  document.getElementById('pd-connect-av').textContent = v.initials;
+  document.getElementById('pd-connect-name').textContent = v.name;
+  document.getElementById('pd-connect-loc').textContent = v.loc;
+  document.getElementById('pd-connect-phone').textContent = '📞 ' + v.phone;
+  document.getElementById('order-form').classList.remove('open');
+
+  const others = products.filter(x=>x.vendorId===p.vendorId && x.id!==p.id);
+  document.getElementById('rec-title').textContent = `More from ${v.name}`;
+  document.getElementById('rec-grid').innerHTML = others.map(cardHTML).join('');
+  setView('view-product');
+}
+
+function toggleOrderForm(){
+  document.getElementById('order-form').classList.toggle('open');
+}
+
+function openVendor(vendorId){
+  const v = vendors[vendorId];
+  document.getElementById('v-av').textContent = v.initials;
+  document.getElementById('v-name').textContent = v.name;
+  document.getElementById('v-loc').textContent = v.loc;
+  document.getElementById('v-desc').textContent = v.desc;
+  const items = products.filter(p=>p.vendorId===vendorId);
+  document.getElementById('v-grid').innerHTML = items.map(cardHTML).join('');
+  setView('view-vendor');
+}
+</script>
+</body>
+</html>
