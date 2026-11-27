@@ -674,70 +674,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* BUYING FORMATS */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <div className="rounded-3xl border border-line bg-white p-6 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Three ways to buy</p>
-              <h2 className="mt-1.5 font-display text-[26px] font-extrabold text-navy sm:text-[32px]">
-                Buy it. Offer it. Bid it.
-              </h2>
-            </div>
-            <div className="flex max-w-md flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <p className="text-xs leading-relaxed text-muted">
-                Sellers choose which formats they accept. You always see the final price before you pay.
-              </p>
-              <Link
-                href="/search"
-                className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cta-dark px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-cta-dark-hover"
-              >
-                See all <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {[
-              {
-                icon: Zap,
-                title: "Buy It Now",
-                body: "The price is the price. Add to cart, check out across multiple stalls in one payment, and we hold funds in escrow.",
-                cta: "Shop fixed price",
-                href: "/search?format=buy-now",
-                accent: "bg-brand-soft text-brand-dark",
-              },
-              {
-                icon: HandCoins,
-                title: "Make an Offer",
-                body: "Send a private price to the seller. They can accept, counter or decline. Accepted offers drop straight into your cart.",
-                cta: "Find offers",
-                href: "/search?format=offer",
-                accent: "bg-surface text-navy",
-              },
-              {
-                icon: Gavel,
-                title: "Live auction",
-                body: "Bid on one-of-a-kind craft and rare finds. Highest bid at close wins — we hold the winner's payment in escrow.",
-                cta: "See live auctions",
-                href: "/search?format=auction",
-                accent: "bg-promo-soft text-promo",
-              },
-            ].map((item) => (
-              <div key={item.title} className="flex flex-col rounded-2xl border border-line bg-white p-5 transition hover:border-brand/25 hover:shadow-soft">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.accent}`}>
-                  <item.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-display text-lg font-bold text-navy">{item.title}</h3>
-                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted">{item.body}</p>
-                <Link href={item.href} className="mt-4 inline-flex items-center gap-1 text-[11.5px] font-semibold text-brand-dark hover:underline">
-                  {item.cta} <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* TRENDING STALLS */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
         <SectionHead
@@ -787,6 +723,31 @@ export default function HomePage() {
               </Link>
             </div>
             {hydrated ? <ProductRow products={auctions} /> : <ProductSkeleton count={5} />}
+
+            {/* BUYING FORMATS BANNER */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy px-4 py-3 text-white sm:px-5">
+              <div className="min-w-0">
+                <p className="font-display text-base font-extrabold leading-tight">Buy it. Offer it. Bid it.</p>
+                <p className="text-[10.5px] leading-relaxed text-white/60">
+                  Sellers choose the format — you always see the final price before you pay.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { label: "Buy It Now", href: "/search?format=buy-now", icon: Zap },
+                  { label: "Make an Offer", href: "/search?format=offer", icon: HandCoins },
+                  { label: "Live auctions", href: "/search?format=auction", icon: Gavel },
+                ].map((format) => (
+                  <Link
+                    key={format.label}
+                    href={format.href}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-semibold text-white transition hover:bg-white hover:text-navy"
+                  >
+                    <format.icon className="h-3 w-3" /> {format.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
