@@ -140,7 +140,7 @@ export function MarketDayCountdown({ className }: { className?: string }) {
           </div>
 
           {/* COUNTDOWN */}
-          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(115deg,#20243A_0%,#0A0A0A_55%,#171717_100%)] px-4 py-4 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.75)] sm:px-5 sm:py-5">
+          <div className="relative overflow-hidden rounded-2xl bg-black px-4 py-4 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.75)] sm:px-5 sm:py-5">
             <div className="texture-dots pointer-events-none absolute inset-0 opacity-25" />
             <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-teal-500/20 blur-3xl" />
 
