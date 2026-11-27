@@ -62,7 +62,7 @@ Delivered copy: `quonnect-online-market/supabase/migrations/`
 - Rewrote `MarketplaceProvider.tsx` to load from Supabase, subscribe to Realtime, persist cart/watchlist/follows, and implement every existing UI action as a real query/RPC.
 - Added real auth pages: `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/confirm`, `/account/security`.
 - `/vendor` and `/admin` are now server-guarded by Supabase identity and profile role.
-- Admin CMS auth now uses Supabase admin role; SQLite admin tables remain but are unused.
+- Admin CMS auth uses Supabase admin role. Content and media now live in Supabase (`market_site_content`, `market_media`, `market-media` bucket), so `/admin` edits persist on Vercel.
 - Deleted `src/data/seed.ts`; navigation taxonomy moved to `src/lib/market-categories.ts`.
 - Seed `.env.local` now points at the same Supabase URL/anon key as the Vendor App.
 

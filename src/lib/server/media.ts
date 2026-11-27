@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { getDb, uploadsDir } from "@/lib/server/db";
+import { createClient } from "@/lib/supabase/server";
 import type { MediaRecord } from "@/types/content";
+
+const BUCKET = "market-media";
 
 const MIME_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -20,34 +20,58 @@ export async function saveMedia(file: File): Promise<MediaRecord> {
   if (file.size <= 0) throw new Error("The uploaded file is empty.");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("Image is larger than 8 MB.");
 
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const id = randomUUID();
-  const storageName = `${id}.${ext}`;
-  const storagePath = path.join(/* turbopackIgnore: true */ uploadsDir(), storageName);
-  const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(storagePath, buffer);
+  const storagePath = `${user?.id ?? "system"}/${id}.${ext}`;
+  const buffer = await file.arrayBuffer();
+
+  const { error: uploadError } = await supabase.storage
+    .from(BUCKET)
+    .upload(storagePath, buffer, { contentType: file.type, upsert: false });
+
+  if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(BUCKET).getPublicUrl(storagePath);
 
   const now = Date.now();
-  const url = `/api/media/${id}`;
   const filename = (file.name || `banner.${ext}`).slice(0, 180);
-  getDb()
-    .prepare(
-      "INSERT INTO media (id, storage_path, url, filename, mime, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-    )
-    .run(id, storageName, url, filename, file.type, file.size, now);
 
-  return { id, url, filename, mime: file.type, size: file.size, createdAt: now };
+  const { error: insertError } = await supabase.from("market_media").insert({
+    id,
+    storage_path: storagePath,
+    url: publicUrl,
+    filename,
+    mime: file.type,
+    size: file.size,
+    uploaded_by: user?.id ?? null,
+  });
+
+  if (insertError) {
+    // Do not leave an orphaned object behind if the catalogue write fails.
+    await supabase.storage.from(BUCKET).remove([storagePath]);
+    throw new Error(`Could not record upload: ${insertError.message}`);
+  }
+
+  return { id, url: publicUrl, filename, mime: file.type, size: file.size, createdAt: now };
 }
 
-export async function readMedia(id: string): Promise<{ buffer: Buffer; mime: string } | null> {
+/** Legacy `/api/media/:id` links resolve to the current public object URL. */
+export async function readMedia(id: string): Promise<{ url: string } | null> {
   if (!/^[a-f0-9-]{20,64}$/i.test(id)) return null;
-  const row = getDb()
-    .prepare("SELECT storage_path, mime FROM media WHERE id = ?")
-    .get(id);
-  if (!row || typeof row.storage_path !== "string") return null;
-  try {
-    const buffer = await readFile(path.join(uploadsDir(), path.basename(row.storage_path)));
-    return { buffer, mime: String(row.mime) };
-  } catch {
-    return null;
-  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("market_media")
+    .select("url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !data?.url) return null;
+  return { url: data.url };
 }

@@ -11,6 +11,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
 
-  const result = publishDraftContent();
-  return NextResponse.json({ ok: true, published: result.content, publishedAt: result.publishedAt });
+  try {
+    const result = await publishDraftContent();
+    return NextResponse.json({ ok: true, published: result.content, publishedAt: result.publishedAt });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Could not publish content." },
+      { status: 500 }
+    );
+  }
 }

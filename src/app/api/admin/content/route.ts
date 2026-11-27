@@ -8,10 +8,18 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const session = await getAdminSession();
   if (!session) return unauthorized();
-  return NextResponse.json(
-    { draft: readDraftContent(), published: readPublishedContent(), admin: session },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  try {
+    const [draft, published] = await Promise.all([readDraftContent(), readPublishedContent()]);
+    return NextResponse.json(
+      { draft, published, admin: session },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Could not load content." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PUT(request: Request) {
@@ -31,6 +39,13 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Missing content payload." }, { status: 400 });
   }
 
-  const saved = writeDraftContent(normalizeSiteContent(body.content));
-  return NextResponse.json({ ok: true, draft: saved });
+  try {
+    const saved = await writeDraftContent(normalizeSiteContent(body.content));
+    return NextResponse.json({ ok: true, draft: saved });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Could not save the draft." },
+      { status: 500 }
+    );
+  }
 }

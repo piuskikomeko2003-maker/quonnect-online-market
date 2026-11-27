@@ -65,7 +65,7 @@ Every table below has RLS enabled. "C" = insert, "R" = select, "U" = update, "D"
 | Disputes | R/U | `claims`; refund via `cancel_order` |
 | Commission | R/U | `platform_settings.commission_rate` |
 | Payouts / analytics | R | `orders`, `vendor_sales_summary`, `vendor_finance_summary` |
-| Homepage CMS | R/U | local SQLite content store (not shared schema), gated by Supabase admin session |
+| Homepage CMS | R/U | Supabase `market_site_content` (published read is public, draft is admin-only) |
 
 ## Database-only operations
 

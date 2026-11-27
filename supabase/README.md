@@ -26,7 +26,8 @@ Order:
 3. `20261127_03_marketplace_rls.sql`
 4. `20261127_04_marketplace_triggers_views.sql`
 5. `20261127_05_storage_realtime.sql`
-6. `seed.sql`
+6. `20261127_08_cms_content_media.sql`
+7. `seed.sql`
 
 All migrations are additive and idempotent. Nothing is dropped or renamed.
 

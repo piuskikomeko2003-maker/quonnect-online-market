@@ -12,7 +12,7 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 
 ## What is included
 
-This repository is **Phase 1 of the Quonnect Online Market**: a fully interactive marketplace backed by Supabase. Business data (vendors, products, cart, orders, bookings, reviews, messages, finance) is shared with the Vendor App. Payments are simulated at the order-confirmation boundary, so no real money moves yet. Homepage/navigation CMS content remains in the local SQLite store and is now gated by Supabase admin identity.
+This repository is **Phase 1 of the Quonnect Online Market**: a fully interactive marketplace backed by Supabase. Business data (vendors, products, cart, orders, bookings, reviews, messages, finance) is shared with the Vendor App. Payments are simulated at the order-confirmation boundary, so no real money moves yet. Homepage/navigation CMS content and media also live in Supabase, gated by Supabase admin identity, so the app persists state on serverless hosts such as Vercel.
 
 ### Buyer experience
 - **Homepage discovery** — live Market Day countdown, autocomplete search, categories, curated deals, trending stalls, auctions ending soon, personalised "picked for you" feed.
@@ -98,6 +98,7 @@ The canonical migration history lives in the Vendor App (`quonnect-vendor-app/su
 20261127_03_marketplace_rls.sql
 20261127_04_marketplace_triggers_views.sql
 20261127_05_storage_realtime.sql
+20261127_08_cms_content_media.sql
 ```
 
 From the linked project:
@@ -161,9 +162,9 @@ The super admin can manage customer-facing promotion content at `/admin` → **H
 - Main navigation categories and links (labels, ordering, enable/disable, add/remove)
 - Independent All Stalls page banner
 
-Content is stored server-side in SQLite with **draft** and **published** copies. Customers only receive the published copy through `/api/content`; draft preview requires an authenticated admin session. Uploaded images are written to `.data/uploads` and served through `/api/media/:id`; only the media URL/path is stored in the database.
+Content is stored in Supabase (`market_site_content`) with **draft** and **published** copies. Customers only receive the published copy through `/api/content`; the draft column is not granted to the `anon` role, and draft preview requires an authenticated admin session. Uploaded images are written to the public `market-media` Storage bucket and recorded in `market_media`; only admins can upload, while anyone can read. Legacy `/api/media/:id` links redirect to the Storage object URL.
 
-Admin authentication is **Supabase identity + `profiles.role = 'admin'`**, not the legacy local password table. The SQLite admin tables are left in place for non-destructive rollout.
+Admin authentication is **Supabase identity + `profiles.role = 'admin'`**. RLS enforces the same rule server-side.
 
 ## Design system
 
@@ -256,7 +257,7 @@ Phase 1 persists all marketplace commerce data to Supabase. What is still simula
 - No real payment gateway: checkout calls `checkout_order`, which marks payment as paid and triggers inventory + finance. Replace the payment step with the real gateway in Phase 2.
 - NIN verification is a UI state, not a Smile ID integration.
 - Email/SMS delivery is handled by Supabase Auth for verification/recovery only.
-- Homepage/navigation CMS still uses local SQLite + filesystem media; it is not part of the shared business schema.
+- Homepage/navigation CMS content and media live in Supabase (`market_site_content`, `market_media`, `market-media` Storage bucket); the Vendor App does not read them.
 - The Vendor App still needs its Phase 2 adaptation to read `orders` and the new marketplace columns directly.
 
 ---

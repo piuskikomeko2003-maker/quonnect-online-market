@@ -12,12 +12,12 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
-  return new Response(new Uint8Array(media.buffer), {
+  // Media now lives in Supabase Storage; keep old /api/media links working.
+  return new Response(null, {
+    status: 308,
     headers: {
-      "Content-Type": media.mime,
-      "Content-Length": String(media.buffer.byteLength),
+      Location: media.url,
       "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
     },
   });
 }

@@ -382,6 +382,26 @@ export type StallRow = {
   updated_at: string;
 }
 
+export type MarketSiteContentRow = {
+  id: number;
+  draft_json: Json;
+  published_json: Json;
+  updated_at: string;
+  published_at: string;
+  updated_by: string | null;
+}
+
+export type MarketMediaRow = {
+  id: string;
+  storage_path: string;
+  url: string;
+  filename: string;
+  mime: string;
+  size: number;
+  uploaded_by: string | null;
+  created_at: string;
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -409,6 +429,8 @@ export type Database = {
       platform_settings: Table<PlatformSettingRow>;
       finance_entries: Table<FinanceEntryRow>;
       stalls: Table<StallRow>;
+      market_site_content: Table<MarketSiteContentRow>;
+      market_media: Table<MarketMediaRow>;
     };
     Views: Record<string, never>;
     Functions: {

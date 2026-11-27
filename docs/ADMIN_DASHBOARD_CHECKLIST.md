@@ -55,6 +55,7 @@ Dashboard → **Storage**
 | `product-images` | yes | 5 MB | jpeg, png, webp, gif |
 | `vendor-logos` | yes | 2 MB | jpeg, png, webp, svg |
 | `vendor-banners` | yes | 5 MB | jpeg, png, webp |
+| `market-media` | yes | 8 MB | jpeg, png, webp, gif, avif |
 
 Policies are created by `20261127_05_storage_realtime.sql`:
 

@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const wantsPreview = url.searchParams.get("preview") === "1";
 
   const session = wantsPreview ? await getAdminSession() : null;
-  const content = session ? readDraftContent() : readPublishedContent();
+  const content = session ? await readDraftContent() : await readPublishedContent();
 
   return Response.json(contentForPublic(content), {
     headers: { "Cache-Control": "no-store" },
