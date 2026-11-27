@@ -233,7 +233,7 @@ export function MarketDayCountdown({ className }: { className?: string }) {
           </div>
 
           {/* STALL REGISTRATION CTA */}
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-[linear-gradient(135deg,#F7FAFB_0%,#EDF6F3_100%)] p-4">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-neutral-300 bg-neutral-200 p-4">
             <div className="min-w-0">
               <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-brand">
                 {MARKET_DAY_EVENT.name} · {MARKET_DAY_EVENT.dates}
