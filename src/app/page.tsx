@@ -18,8 +18,6 @@ import {
   Tag,
   TrendingUp,
   Truck,
-  Undo2,
-  Wallet,
   Zap,
 } from "lucide-react";
 import { useMarket } from "@/components/providers/MarketplaceProvider";
@@ -446,7 +444,7 @@ export default function HomePage() {
 
       {/* FLASH SALES — crimson container, rail with arrows + live stock strips */}
       <section id="flash-sales" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-5 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-sale p-4 shadow-[0_28px_60px_-36px_rgba(165,0,52,0.75)] sm:p-6">
+        <div className="relative overflow-hidden rounded-3xl bg-sale p-4 sm:p-6">
           <div className="texture-dots pointer-events-none absolute inset-0 opacity-20" />
           <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-cta/15 blur-3xl" />
@@ -525,28 +523,6 @@ export default function HomePage() {
 
       {/* NEXT MARKET DAY COUNTDOWN */}
       <MarketDayCountdown />
-
-      {/* TRUST STRIP */}
-      <section className="border-b border-line bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px overflow-hidden px-4 sm:grid-cols-4 sm:px-6">
-          {[
-            { icon: ShieldCheck, title: "Escrow protected", sub: "Funds held until delivery" },
-            { icon: Truck, title: "Boda & nationwide", sub: "Same-day in Kampala" },
-            { icon: Wallet, title: "MoMo & card", sub: "MTN, Airtel, Visa" },
-            { icon: Undo2, title: "14-day returns", sub: "Buyer protection included" },
-          ].map((item) => (
-            <div key={item.title} className="flex items-center gap-3 py-5 pr-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-dark">
-                <item.icon className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-[11.5px] font-semibold text-navy">{item.title}</p>
-                <p className="truncate text-[10px] text-muted">{item.sub}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* MARKET DAY DEALS — purple promo container */}
       <section id="market-day-deals" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-10 sm:px-6">
