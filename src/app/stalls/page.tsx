@@ -157,7 +157,7 @@ export default function StallsPage() {
         </div>
 
         {!hydrated ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-2xl bg-sand-2" />)}
           </div>
         ) : filtered.length === 0 ? (
@@ -168,7 +168,7 @@ export default function StallsPage() {
             action={<Button onClick={() => { setQuery(""); setCity("all"); setCategory("all"); }}>Clear filters</Button>}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {filtered.map((vendor) => (
               <VendorCard key={vendor.id} vendor={vendor} productCount={allProducts.filter((p) => p.vendorId === vendor.id).length} />
             ))}
