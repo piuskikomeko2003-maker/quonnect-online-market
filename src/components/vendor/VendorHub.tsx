@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   BarChart3,
   Boxes,
+  CalendarDays,
   Check,
   ChevronRight,
   DollarSign,
@@ -17,22 +18,26 @@ import {
   MessageCircle,
   Minus,
   Package,
+  Pencil,
   Plus,
   Send,
   ShieldCheck,
   Sparkles,
+  Store,
   Star,
   Tag,
   Trash2,
   TrendingUp,
   Wallet,
   X,
+  Zap,
 } from "lucide-react";
 import { useMarket } from "@/components/providers/MarketplaceProvider";
 import { Badge, Button, Field, Modal, inputClass } from "@/components/ui/primitives";
 import { ProductArt } from "@/components/market/ProductArt";
 import { CategoryGlyph } from "@/components/market/CategoryGlyph";
-import { CATEGORY_OPTIONS } from "@/data/seed";
+import { ListingEditor } from "@/components/vendor/ListingEditor";
+import { CATEGORY_OPTIONS } from "@/lib/market-categories";
 import { formatUGX } from "@/lib/cart";
 import { cn, formatDate, timeAgo } from "@/lib/utils";
 import { CategoryId, OrderStatus, Product } from "@/types/market";
@@ -43,6 +48,8 @@ const TABS = [
   { id: "orders", label: "Orders", icon: Package },
   { id: "offers", label: "Offers", icon: HandCoins },
   { id: "promotions", label: "Promotions", icon: Tag },
+  { id: "bookings", label: "Bookings", icon: CalendarDays },
+  { id: "stall", label: "Stall", icon: Store },
   { id: "messages", label: "Messages", icon: MessageCircle },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
 ];
@@ -69,6 +76,7 @@ export function VendorHub() {
     user,
     getVendor,
     allProducts,
+    categories,
     orders,
     offers,
     promos,
@@ -78,6 +86,11 @@ export function VendorHub() {
     advanceGroup,
     respondToOffer,
     addProduct,
+    updateProduct,
+    uploadProductPhoto,
+    saveStall,
+    updateBookingStatus,
+    bookings,
     updateStock,
     removeProduct,
     addPromo,
@@ -90,10 +103,21 @@ export function VendorHub() {
   const vendor = getVendor(vendorId);
   const [tab, setTab] = useState("overview");
   const [listingOpen, setListingOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [promoOpen, setPromoOpen] = useState(false);
+  const [flashOpen, setFlashOpen] = useState(false);
+  const [flashProductId, setFlashProductId] = useState("");
+  const [flashPercent, setFlashPercent] = useState(20);
   const [counterOffer, setCounterOffer] = useState<string | null>(null);
   const [counterAmount, setCounterAmount] = useState(0);
   const [reply, setReply] = useState("");
+  const [stallForm, setStallForm] = useState({
+    stallName: vendor?.name ?? "",
+    description: vendor?.desc ?? "",
+    location: vendor?.loc ?? "",
+    bannerUrl: vendor?.banner ?? "",
+    logoUrl: "",
+  });
   const [selectedThread, setSelectedThread] = useState(vendorId);
 
   const products = useMemo(() => allProducts.filter((p) => p.vendorId === vendorId), [allProducts, vendorId]);
@@ -166,6 +190,25 @@ export function VendorHub() {
     addPromo({ ...newPromo, vendorId, code: newPromo.code.toUpperCase(), label: `${newPromo.percent}% off ${vendor?.name}` });
     setPromoOpen(false);
     setNewPromo({ code: "", percent: 10, maxDiscount: 10000, minSpend: 20000 });
+  }
+
+  function openFlashSale(productId?: string) {
+    setFlashProductId(productId ?? products.find((product) => product.dealPercent)?.id ?? products[0]?.id ?? "");
+    setFlashPercent(20);
+    setFlashOpen(true);
+  }
+
+  function createFlashSale(e: React.FormEvent) {
+    e.preventDefault();
+    const target = products.find((product) => product.id === flashProductId);
+    if (!target) return;
+    const percent = Math.max(0, Math.min(90, Math.round(flashPercent) || 0));
+    void updateProduct(target.id, { dealPercent: percent });
+    setFlashOpen(false);
+  }
+
+  function endFlashSale(product: Product) {
+    void updateProduct(product.id, { dealPercent: 0 });
   }
 
   if (!hydrated) {
@@ -348,10 +391,24 @@ export function VendorHub() {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg text-sm" style={{ backgroundColor: product.bg }}><ProductArt name={product.name} image={product.image} /></span>
                   <div className="min-w-0">
                     <Link href={`/product/${product.id}`} className="line-clamp-1 text-[11px] font-bold text-ink hover:text-teal-900">{product.name}</Link>
-                    <p className="text-[9px] capitalize text-muted">{product.category.replace("-", " ")} {product.acceptsOffers && "· offers on"}</p>
+                    <p className="text-[9px] capitalize text-muted">
+                      {product.category.replaceAll("-", " ")}
+                      {product.acceptsOffers ? " · offers on" : ""}
+                      {product.dealPercent ? ` · flash sale −${product.dealPercent}%` : ""}
+                    </p>
                   </div>
                 </div>
-                <span className="text-[11px] font-bold text-teal-950">{formatUGX(product.priceNum)}</span>
+                <input
+                  type="number"
+                  min={0}
+                  defaultValue={product.priceNum}
+                  onBlur={(e) => {
+                    const next = Number(e.target.value);
+                    if (next > 0 && next !== product.priceNum) updateProduct(product.id, { priceNum: next });
+                  }}
+                  className="w-24 rounded-md border border-line bg-white px-2 py-1 text-[11px] font-bold text-teal-950"
+                  aria-label={`Price for ${product.name}`}
+                />
                 <div className="flex items-center gap-1">
                   <button onClick={() => updateStock(product.id, product.stock - 1)} className="flex h-5 w-5 items-center justify-center rounded border border-line bg-white text-muted hover:text-teal-900" aria-label="Decrease stock"><Minus className="h-2.5 w-2.5" /></button>
                   <span className={cn("min-w-6 text-center text-[10.5px] font-bold", product.stock <= 10 ? "text-danger" : "text-ink")}>{product.stock}</span>
@@ -362,8 +419,9 @@ export function VendorHub() {
                   {product.stock > 10 ? "Live" : product.stock > 0 ? "Low stock" : "Sold out"}
                 </Badge>
                 <div className="flex justify-end gap-1">
+                  <button onClick={() => setEditingProduct(product)} className="rounded-md p-1.5 text-muted hover:bg-sand hover:text-teal-900" aria-label={`Edit ${product.name}`}><Pencil className="h-3.5 w-3.5" /></button>
                   <Link href={`/product/${product.id}`} className="rounded-md p-1.5 text-muted hover:bg-sand hover:text-teal-900" aria-label="Preview"><Eye className="h-3.5 w-3.5" /></Link>
-                  {product.id.startsWith("p-") && (
+                  {(
                     <button onClick={() => removeProduct(product.id)} className="rounded-md p-1.5 text-muted hover:bg-danger/5 hover:text-danger" aria-label="Remove listing"><Trash2 className="h-3.5 w-3.5" /></button>
                   )}
                 </div>
@@ -456,7 +514,51 @@ export function VendorHub() {
       )}
 
       {tab === "promotions" && (
-        <div className="grid gap-3 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-3">
+          <div className="card-surface overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+              <div>
+                <h2 className="flex items-center gap-1.5 font-display text-lg font-semibold text-teal-950">
+                  <Zap className="h-4 w-4 text-teal-700" /> Flash sales
+                </h2>
+                <p className="text-[10px] text-muted">
+                  Discounted listings appear in the Flash sales rail on the homepage with a −% badge.
+                </p>
+              </div>
+              <Button size="sm" variant="primary" onClick={() => openFlashSale()} disabled={!products.length}>
+                <Zap className="h-3.5 w-3.5" /> Start flash sale
+              </Button>
+            </div>
+            <div className="divide-y divide-line/60">
+              {products.filter((product) => product.dealPercent).map((product) => (
+                <div key={product.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg text-sm" style={{ backgroundColor: product.bg }}>
+                    <ProductArt name={product.name} image={product.image} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-bold text-ink">{product.name}</p>
+                    <p className="text-[9.5px] text-muted">
+                      {formatUGX(product.priceNum)} sale price · {product.stock} in stock
+                    </p>
+                  </div>
+                  <Badge tone="amber">−{product.dealPercent}%</Badge>
+                  <Button size="sm" variant="outline" onClick={() => setEditingProduct(product)}>
+                    <Pencil className="h-3 w-3" /> Edit
+                  </Button>
+                  <Button size="sm" variant="ghost" className="border border-line bg-white text-muted" onClick={() => endFlashSale(product)}>
+                    End sale
+                  </Button>
+                </div>
+              ))}
+              {products.filter((product) => product.dealPercent).length === 0 && (
+                <p className="px-4 py-8 text-center text-xs text-muted">
+                  No flash sales running. Start one to feature a product on the homepage.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-[1fr_320px]">
           <div className="card-surface overflow-hidden">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
@@ -492,6 +594,7 @@ export function VendorHub() {
               Promo spend this week: <strong>{formatUGX(18400)}</strong>
             </div>
           </div>
+        </div>
         </div>
       )}
 
@@ -538,6 +641,53 @@ export function VendorHub() {
               <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply to buyer…" className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 text-[11px] outline-none focus:border-teal-500" />
               <button type="submit" className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-900 text-white"><Send className="h-3.5 w-3.5" /></button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {tab === "bookings" && (
+        <div className="card-surface overflow-hidden">
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="font-display text-lg font-semibold text-teal-950">Bookings</h2>
+            <p className="text-[10px] text-muted">Stall visits, services and Market Day slots booked against your stall.</p>
+          </div>
+          <div className="divide-y divide-line/60">
+            {bookings.filter((booking) => booking.vendorId === vendorId).map((booking) => (
+              <div key={booking.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold text-ink">{booking.title}</p>
+                  <p className="text-[9.5px] text-muted">{booking.bookingDate} {booking.timeSlot} · {booking.contactName} {booking.contactPhone}</p>
+                  {booking.notes && <p className="text-[9px] text-muted">{booking.notes}</p>}
+                </div>
+                <Badge tone={booking.status === "confirmed" ? "lime" : booking.status === "cancelled" ? "danger" : "amber"}>{booking.status}</Badge>
+                <div className="flex gap-1">
+                  {booking.status === "pending" && <Button size="sm" variant="primary" onClick={() => updateBookingStatus(booking.id, "confirmed")}>Confirm</Button>}
+                  {booking.status === "confirmed" && <Button size="sm" variant="lime" onClick={() => updateBookingStatus(booking.id, "completed")}>Complete</Button>}
+                  {booking.status !== "cancelled" && <Button size="sm" variant="ghost" className="border border-line bg-white text-muted" onClick={() => updateBookingStatus(booking.id, "cancelled")}>Cancel</Button>}
+                </div>
+              </div>
+            ))}
+            {bookings.filter((booking) => booking.vendorId === vendorId).length === 0 && (
+              <p className="px-4 py-10 text-center text-xs text-muted">No bookings yet.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "stall" && (
+        <div className="card-surface p-5">
+          <h2 className="font-display text-lg font-semibold text-teal-950">Stall branding</h2>
+          <p className="mt-1 text-[10px] text-muted">These fields are the same rows the Vendor App and the public market read.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Field label="Stall name"><input value={stallForm.stallName} onChange={(e) => setStallForm({ ...stallForm, stallName: e.target.value })} className={inputClass} /></Field>
+            <Field label="Location"><input value={stallForm.location} onChange={(e) => setStallForm({ ...stallForm, location: e.target.value })} className={inputClass} /></Field>
+            <Field label="Banner image URL"><input value={stallForm.bannerUrl} onChange={(e) => setStallForm({ ...stallForm, bannerUrl: e.target.value })} className={inputClass} placeholder="https://…" /></Field>
+            <Field label="Logo image URL"><input value={stallForm.logoUrl} onChange={(e) => setStallForm({ ...stallForm, logoUrl: e.target.value })} className={inputClass} placeholder="https://…" /></Field>
+          </div>
+          <Field label="Description"><textarea value={stallForm.description} onChange={(e) => setStallForm({ ...stallForm, description: e.target.value })} rows={3} className={inputClass} /></Field>
+          <div className="mt-3 flex items-center gap-2">
+            <Button variant="primary" size="sm" onClick={() => void saveStall(stallForm)}>Save stall</Button>
+            <span className="text-[9px] text-muted">{vendor?.verified ? "Verified stall" : "Verification pending — products are not public yet"}</span>
           </div>
         </div>
       )}
@@ -611,6 +761,18 @@ export function VendorHub() {
         </div>
       )}
 
+      {/* EDIT LISTING */}
+      {editingProduct ? (
+        <ListingEditor
+          key={editingProduct.id}
+          product={editingProduct}
+          categories={categories}
+          onClose={() => setEditingProduct(null)}
+          onSave={(patch) => updateProduct(editingProduct.id, patch)}
+          onUploadPhoto={uploadProductPhoto}
+        />
+      ) : null}
+
       {/* NEW LISTING MODAL */}
       <Modal open={listingOpen} onClose={() => setListingOpen(false)} title="Create a listing" subtitle="Published to your stall immediately. You can edit stock any time." wide>
         <form onSubmit={createListing} className="space-y-3">
@@ -650,6 +812,33 @@ export function VendorHub() {
           <Field label="Your counter price (UGX)"><input type="number" value={counterAmount} onChange={(e) => setCounterAmount(Number(e.target.value))} className={inputClass} required /></Field>
           <div className="rounded-lg bg-lime/20 px-3 py-2 text-[9.5px] text-teal-900">Escrow and commission apply to the agreed price, exactly like a Buy It Now order.</div>
           <Button type="submit" variant="lime" size="lg" full>Send counter-offer · {formatUGX(counterAmount)}</Button>
+        </form>
+      </Modal>
+
+      {/* FLASH SALE MODAL */}
+      <Modal open={flashOpen} onClose={() => setFlashOpen(false)} title="Start a flash sale" subtitle="Add a time-boxed discount badge to one of your listings. You can end it any time.">
+        <form onSubmit={createFlashSale} className="space-y-3">
+          <Field label="Product">
+            <select value={flashProductId} onChange={(e) => setFlashProductId(e.target.value)} className={inputClass} required>
+              {products.map((product) => (
+                <option key={product.id} value={product.id}>{product.name} · {formatUGX(product.priceNum)}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Discount %" hint="Your current price becomes the sale price; the crossed-out original is calculated automatically, and the item joins the homepage Flash sales rail.">
+            <input
+              type="number"
+              min={1}
+              max={90}
+              value={flashPercent}
+              onChange={(e) => setFlashPercent(Number(e.target.value))}
+              className={inputClass}
+              required
+            />
+          </Field>
+          <Button type="submit" variant="primary" size="lg" full disabled={!products.length}>
+            <Zap className="h-4 w-4" /> Apply flash sale
+          </Button>
         </form>
       </Modal>
 

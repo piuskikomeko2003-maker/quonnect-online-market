@@ -21,10 +21,11 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { CATEGORIES, CATEGORY_OPTIONS } from "@/data/seed";
+import { CATEGORIES, CATEGORY_OPTIONS } from "@/lib/market-categories";
 import { useMarket } from "@/components/providers/MarketplaceProvider";
-import { ProductCard } from "@/components/market/ProductCard";
+import { ProductCard, ProductSkeleton } from "@/components/market/ProductCard";
 import { ProductArt } from "@/components/market/ProductArt";
+import { CategoryBanner } from "@/components/market/CategoryBanner";
 import { Badge, Button, EmptyState, Stars, inputClass } from "@/components/ui/primitives";
 import { formatUGX } from "@/lib/cart";
 import { cn } from "@/lib/utils";
@@ -191,8 +192,20 @@ export function SearchPage() {
     ? `Results for “${query}”`
     : "All stalls, all items";
 
+  // A category landing page: the shopper opened a top-level category without
+  // picking a subcategory (subcategories add a `q` filter).
+  const showCategoryBanner =
+    category !== "all" && !query.trim() && !dealOnly && !flashOnly;
+
   return (
     <div>
+      {showCategoryBanner && (
+        <CategoryBanner
+          categoryId={category}
+          productCount={hydrated ? results.length : undefined}
+        />
+      )}
+
       <div className="border-b border-line bg-[#FFFFFF]">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
           <nav className="mb-2 flex items-center gap-1.5 text-[11px] text-muted">
@@ -208,7 +221,7 @@ export function SearchPage() {
           </nav>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[26px] font-extrabold tracking-tight text-navy sm:text-[30px]">{heading}</h1>
+              <h1 className={cn("font-display text-[26px] font-extrabold tracking-tight text-navy sm:text-[30px]", showCategoryBanner && "sr-only")}>{heading}</h1>
               <p className="mt-1 flex items-center gap-2 text-xs text-muted">
                 {hydrated ? results.length : 0} items across{" "}
                 {new Set(results.map((p) => p.vendorId)).size}{" "}
@@ -354,7 +367,7 @@ export function SearchPage() {
           </div>
 
           {/* RESULTS */}
-          <div className="min-w-0">
+          <div id="category-products" className="min-w-0 scroll-mt-32">
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {activeFilters.map((f) => (
@@ -401,11 +414,7 @@ export function SearchPage() {
             </div>
 
             {!hydrated ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-sand-2" />
-                ))}
-              </div>
+              <ProductSkeleton count={10} />
             ) : results.length === 0 ? (
               <EmptyState
                 icon={<Fish className="h-6 w-6" />}
@@ -414,7 +423,7 @@ export function SearchPage() {
                 action={<Button onClick={resetAll} variant="primary">Reset all filters</Button>}
               />
             ) : view === "grid" ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                 {results.map((product) => (
                   <ProductCard key={product.id} product={product} compact />
                 ))}
@@ -521,7 +530,7 @@ function ListRow({ product }: { product: Product }) {
         <div className="flex gap-1.5">
           <button
             onClick={() => addToCart(product, { size: product.sizes?.[0], color: product.colors?.[0]?.n })}
-            className="rounded-lg bg-teal-900 px-3 py-1.5 text-[10.5px] font-bold text-white hover:bg-teal-950"
+            className="rounded-lg bg-cta-dark px-3 py-1.5 text-[10.5px] font-bold text-white transition hover:bg-cta-dark-hover"
           >
             Add to cart
           </button>
@@ -537,11 +546,9 @@ function ListRow({ product }: { product: Product }) {
 export function SearchSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="h-8 w-64 animate-pulse rounded bg-sand-2" />
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-sand-2" />
-        ))}
+      <div className="skeleton h-8 w-64 rounded-lg" />
+      <div className="mt-6">
+        <ProductSkeleton count={10} />
       </div>
     </div>
   );

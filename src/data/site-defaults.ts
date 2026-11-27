@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/data/seed";
+import { CATEGORIES } from "@/lib/market-categories";
 import type { CategoryId } from "@/types/market";
 import type {
   MegaMenuConfig,

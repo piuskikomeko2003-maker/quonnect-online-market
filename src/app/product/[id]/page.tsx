@@ -1,10 +1,5 @@
 import { Suspense } from "react";
 import { ProductPage } from "@/components/product/ProductPage";
-import { PRODUCTS } from "@/data/seed";
-
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ id: product.id }));
-}
 
 export default function Page() {
   return (

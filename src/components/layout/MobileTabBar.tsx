@@ -48,7 +48,7 @@ export function MobileTabBar() {
               </span>
               {tab.label}
               {tab.href === "/cart" && hydrated && totalCartQty > 0 && (
-                <span className="absolute right-2 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-promo px-0.5 text-[8px] font-bold text-white">
+                <span className="absolute right-2 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-sale px-0.5 text-[8px] font-bold text-white">
                   {totalCartQty}
                 </span>
               )}

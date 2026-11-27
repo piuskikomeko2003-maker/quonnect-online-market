@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   BarChart3,
@@ -47,8 +48,10 @@ export function AdminPanel({ adminEmail = "" }: { adminEmail?: string }) {
     setCommissionRate,
     updateApplication,
     resolveClaim,
+    signOut: authSignOut,
   } = useMarket();
 
+  const router = useRouter();
   const [tab, setTab] = useState("overview");
   const [rate, setRate] = useState(Math.round(commissionRate * 1000) / 10);
 
@@ -92,8 +95,8 @@ export function AdminPanel({ adminEmail = "" }: { adminEmail?: string }) {
   }, [orders]);
 
   async function signOut() {
-    await fetch("/api/admin/auth/logout", { method: "POST" }).catch(() => {});
-    window.location.reload();
+    await authSignOut();
+    router.push("/");
   }
 
   if (!hydrated) {

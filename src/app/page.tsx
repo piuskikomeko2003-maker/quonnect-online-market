@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -25,13 +25,12 @@ import {
 import { useMarket } from "@/components/providers/MarketplaceProvider";
 import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { resolveCta } from "@/data/site-defaults";
-import { ProductCard, ProductRow } from "@/components/market/ProductCard";
+import { ProductCard, ProductRow, ProductSkeleton } from "@/components/market/ProductCard";
 import { VendorCard } from "@/components/market/VendorCard";
-import { Countdown } from "@/components/market/Countdown";
-import { MarketDayCountdown } from "@/components/market/MarketDayCountdown";
+import { MarketDayCountdown, getNextMarketDay } from "@/components/market/MarketDayCountdown";
 import { ProductArt } from "@/components/market/ProductArt";
-import { Badge, Stars } from "@/components/ui/primitives";
-import { formatUGX } from "@/lib/cart";
+import { CategoryStrip } from "@/components/market/CategoryStrip";
+import { Stars } from "@/components/ui/primitives";
 
 function SectionHead({
   eyebrow,
@@ -60,9 +59,9 @@ function SectionHead({
       {href && (
         <Link
           href={href}
-          className="group inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-[11.5px] font-semibold text-navy transition hover:border-brand hover:text-brand-dark"
+          className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cta-dark px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-cta-dark-hover active:scale-[0.98]"
         >
-          {linkLabel ?? "View all"}
+          {linkLabel ?? "See all"}
           <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
         </Link>
       )}
@@ -70,9 +69,102 @@ function SectionHead({
   );
 }
 
+const HERO_PHOTOS: Record<string, string> = {
+  accessories: "/products/p25.jpg",
+  fashion: "/products/p12.jpg",
+  electronics: "/products/p18.jpg",
+  "fresh-produce": "/products/p1.jpg",
+  "foods-snacks": "/products/p9.jpg",
+  "beauty-care": "/products/p3.jpg",
+  "home-craft": "/products/p6.jpg",
+  textiles: "/products/p7.jpg",
+};
+
+function heroPhoto(banner: { image?: string; cta?: { type: string; value: string } }) {
+  if (banner.image?.startsWith("/products/")) return banner.image;
+  const category = banner.cta?.type === "category" ? banner.cta.value : "";
+  return HERO_PHOTOS[category] ?? "/products/p25.jpg";
+}
+
+function HeroSkeleton() {
+  return (
+    <section aria-label="Loading featured promotions" className="border-b border-line/70 bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.65fr)_minmax(250px,0.85fr)]">
+          <div className="skeleton h-[390px] rounded-3xl sm:h-[420px] lg:h-[432px]" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-2">
+            <div className="skeleton h-[152px] rounded-2xl lg:h-auto" />
+            <div className="skeleton h-[152px] rounded-2xl lg:h-auto" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HeroPromoTile({
+  eyebrow,
+  title,
+  copy,
+  cta,
+  href,
+  image,
+  theme,
+}: {
+  eyebrow: string;
+  title: string;
+  copy: string;
+  cta: string;
+  href: string;
+  image: string;
+  theme: "promo" | "fresh";
+}) {
+  const isPromo = theme === "promo";
+  return (
+    <Link
+      href={href}
+      className={`group relative flex min-h-[152px] flex-col justify-between overflow-hidden rounded-2xl p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift sm:p-5 lg:min-h-0 ${
+        isPromo
+          ? "bg-promo-soft text-promo"
+          : "bg-[linear-gradient(135deg,#E7F6EC_0%,#F7FBF8_70%)] text-brand-dark"
+      }`}
+    >
+      <Image
+        src={image}
+        alt=""
+        width={320}
+        height={320}
+        className="pointer-events-none absolute -bottom-3 -right-4 h-[112px] w-[112px] rounded-full object-cover opacity-90 ring-8 ring-white/40 transition duration-500 group-hover:scale-105 sm:h-[128px] sm:w-[128px]"
+        sizes="130px"
+      />
+      <span
+        className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl ${
+          isPromo ? "bg-white/60" : "bg-white/70"
+        }`}
+      />
+      <div className="relative max-w-[72%]">
+        <span
+          className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] ${
+            isPromo ? "bg-promo text-white" : "bg-white text-brand-dark"
+          }`}
+        >
+          {eyebrow}
+        </span>
+        <p className="mt-2 font-display text-[17px] font-extrabold leading-[1.1] text-navy sm:text-[19px]">
+          {title}
+        </p>
+        <p className="mt-1 hidden text-[10.5px] leading-snug text-navy/65 sm:block">{copy}</p>
+      </div>
+      <span className="relative mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-cta-dark px-3 py-1.5 text-[10px] font-bold text-white shadow-sm transition group-hover:bg-cta-dark-hover">
+        {cta} <ArrowRight className="h-3 w-3" />
+      </span>
+    </Link>
+  );
+}
+
 function HeroCarousel() {
-  const { content } = useSiteContent();
-  const banners = content.hero.banners;
+  const { content, loading } = useSiteContent();
+  const banners = content.hero.banners.filter((banner) => banner.enabled !== false);
   const total = banners.length;
   const autoplayMs = content.hero.autoplayMs;
   const [slide, setSlide] = useState(0);
@@ -97,6 +189,7 @@ function HeroCarousel() {
     []
   );
 
+  if (loading) return <HeroSkeleton />;
   if (total === 0) return null;
 
   const pauseTemporarily = () => {
@@ -111,117 +204,172 @@ function HeroCarousel() {
   };
 
   return (
-    <section className="border-b border-line/70 bg-[linear-gradient(180deg,#F8FAFB_0%,#F1F6F7_100%)]">
-      <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:py-2">
-        <h1 className="sr-only">Quonnect Market — Everyday finds, one trusted market.</h1>
-        <div
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="Promotions"
-          tabIndex={0}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocus={() => setHovered(true)}
-          onBlur={() => setHovered(false)}
-          onTouchStart={pauseTemporarily}
-          className="group relative overflow-hidden rounded-2xl border border-line bg-[linear-gradient(180deg,#B9E6E8_0%,#A9DEE1_100%)] shadow-[0_18px_44px_-32px_rgba(32,36,58,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
+    <section className="border-b border-line/70 bg-[linear-gradient(180deg,#FFFFFF_0%,#F4FAF9_100%)]">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+        <h1 className="sr-only">Quonnect Market — everyday finds from trusted Ugandan stalls.</h1>
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.65fr)_minmax(250px,0.85fr)]">
           <div
-            className="flex h-[200px] transition-transform duration-700 ease-out sm:h-[240px] lg:h-[320px]"
-            style={{ transform: `translateX(-${current * 100}%)` }}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured promotions"
+            tabIndex={0}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setHovered(true)}
+            onBlur={() => setHovered(false)}
+            onTouchStart={pauseTemporarily}
+            className="group relative overflow-hidden rounded-3xl bg-navy shadow-[0_24px_50px_-32px_rgba(15,118,110,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
           >
-            {banners.map((banner, i) => (
-              <div
-                key={banner.id}
-                className="relative h-full w-full shrink-0"
-                aria-hidden={i !== current}
-                inert={i !== current}
-              >
-                {banner.image ? (
-                  <img
-                    src={banner.image}
+            <div
+              className="flex h-[390px] transition-transform duration-700 ease-out sm:h-[420px] lg:h-[432px]"
+              style={{ transform: `translateX(-${current * 100}%)` }}
+            >
+              {banners.map((banner, i) => (
+                <div
+                  key={banner.id}
+                  className="relative h-full w-full shrink-0"
+                  aria-hidden={i !== current}
+                  inert={i !== current}
+                >
+                  <Image
+                    src={heroPhoto(banner)}
                     alt={banner.heading}
-                    className="ml-auto h-full w-auto max-w-none object-contain"
-                    style={{
-                      maskImage: "linear-gradient(to right, transparent 0%, black 7%, black 100%)",
-                      WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 7%, black 100%)",
-                    }}
+                    fill
+                    priority={i === 0}
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 66vw"
                   />
-                ) : (
-                  <div className="absolute inset-y-0 right-0 w-2/3 bg-[radial-gradient(circle_at_70%_35%,rgba(255,255,255,0.55),transparent_60%)]" />
-                )}
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(185,230,232,0.95)_0%,rgba(185,230,232,0.6)_36%,rgba(185,230,232,0)_60%)]" />
-                <div className="absolute inset-y-0 left-0 flex max-w-[64%] flex-col justify-center gap-1.5 px-5 sm:max-w-[52%] sm:px-8 lg:px-10">
-                  {banner.eyebrow && (
-                    <span className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-brand-dark">
-                      {banner.eyebrow}
+                  <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,38,34,0.96)_0%,rgba(5,38,34,0.82)_38%,rgba(5,38,34,0.34)_67%,rgba(5,38,34,0.05)_100%)]" />
+                  <div className="absolute inset-y-0 left-0 flex max-w-[88%] flex-col justify-center gap-2 px-5 sm:max-w-[64%] sm:px-8 lg:px-10">
+                    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-teal-100 backdrop-blur">
+                      {banner.eyebrow ?? "Market Day"}
                     </span>
-                  )}
-                  <p className="font-display text-[19px] font-extrabold leading-[1.1] text-navy sm:text-[25px] lg:text-[30px]">
-                    {banner.heading}
-                  </p>
-                  {banner.subtitle && (
-                    <p className="hidden max-w-[38ch] text-[11px] leading-relaxed text-navy/65 sm:block sm:text-[12px]">
+                    <p className="font-display text-[30px] font-extrabold leading-[1.02] text-white sm:text-[36px] lg:text-[44px]">
+                      {banner.heading}
+                    </p>
+                    <p className="line-clamp-2 max-w-[34ch] text-[12px] leading-relaxed text-white/80 sm:text-[13px]">
                       {banner.subtitle}
                     </p>
-                  )}
-                  <Link
-                    href={resolveCta(banner.cta)}
-                    className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full bg-navy px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-brand-dark"
-                  >
-                    {banner.ctaText} <ArrowRight className="h-3 w-3" />
-                  </Link>
+                    <Link
+                      href={resolveCta(banner.cta)}
+                      className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-cta-dark px-4 py-2.5 text-[11.5px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(194,65,12,0.9)] transition hover:bg-cta-dark-hover active:scale-[0.98]"
+                    >
+                      {banner.ctaText} <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
+            {total > 1 && (
+              <>
+                <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => goTo(current - 1, true)}
+                    aria-label="Previous promotion"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur transition hover:bg-white hover:text-navy"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goTo(current + 1, true)}
+                    aria-label="Next promotion"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur transition hover:bg-white hover:text-navy"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="absolute bottom-5 left-5 flex items-center gap-1.5 sm:left-8 lg:left-10">
+                  {banners.map((banner, i) => (
+                    <button
+                      key={banner.id}
+                      type="button"
+                      onClick={() => goTo(i, true)}
+                      aria-label={`Show slide ${i + 1}: ${banner.heading}`}
+                      aria-current={i === current ? "true" : undefined}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        i === current ? "w-6 bg-cta" : "w-1.5 bg-white/40 hover:bg-white/70"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
-          {total > 1 && (
-            <>
-              <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => goTo(current - 1, true)}
-                  aria-label="Previous banner"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/70 bg-white/85 text-navy shadow-sm backdrop-blur transition hover:bg-white"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goTo(current + 1, true)}
-                  aria-label="Next banner"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/70 bg-white/85 text-navy shadow-sm backdrop-blur transition hover:bg-white"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="absolute bottom-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5">
-                {banners.map((banner, i) => (
-                  <button
-                    key={banner.id}
-                    type="button"
-                    onClick={() => goTo(i, true)}
-                    aria-label={`Show slide ${i + 1}: ${banner.heading}`}
-                    aria-current={i === current ? "true" : undefined}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === current ? "w-5 bg-navy" : "w-1.5 bg-navy/30 hover:bg-navy/60"
-                    }`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-2">
+            <HeroPromoTile
+              eyebrow="Limited time"
+              title="Market Day Deals"
+              copy="Up to 20% off verified stalls this week."
+              cta="Shop deals"
+              href="/search?deal=market-day"
+              image="/products/p9.jpg"
+              theme="promo"
+            />
+            <HeroPromoTile
+              eyebrow="Budget finds"
+              title="Under UGX 20,000"
+              copy="Everyday essentials without the big spend."
+              cta="Shop under 20K"
+              href="/search?max=20000"
+              image="/products/p2.jpg"
+              theme="fresh"
+            />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
+function padTime(value: number) {
+  return Math.max(0, value).toString().padStart(2, "0");
+}
+
+function FlashCountdown() {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const initial = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(timer);
+    };
+  }, []);
+
+  const target = now === null ? 0 : getNextMarketDay(now).target;
+  const diff = now === null ? 0 : Math.max(0, target - now);
+  const hours = Math.floor(diff / 3_600_000);
+  const minutes = Math.floor((diff % 3_600_000) / 60_000);
+  const seconds = Math.floor((diff % 60_000) / 1000);
+
+  return (
+    <span
+      role="timer"
+      aria-label="Time until the next Market Day opening"
+      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1.5 text-[10px] font-bold text-white backdrop-blur"
+    >
+      <span className="hidden text-[8.5px] font-semibold uppercase tracking-[0.12em] text-white/65 sm:inline">
+        Ends in
+      </span>
+      <span className="tabular-nums tracking-[0.08em]">
+        {now === null ? "--" : padTime(hours)} : {now === null ? "--" : padTime(minutes)} :{" "}
+        {now === null ? "--" : padTime(seconds)}
+      </span>
+    </span>
+  );
+}
+
 export default function HomePage() {
   const { allProducts, allVendors, user, following, getVendor, hydrated } = useMarket();
   const stallCount = Object.keys(allVendors).length;
+  const flashRail = useRef<HTMLDivElement>(null);
 
   const flashSales = useMemo(
     () =>
@@ -231,14 +379,32 @@ export default function HomePage() {
         .slice(0, 6),
     [allProducts]
   );
+  const marketDayDeals = useMemo(
+    () =>
+      allProducts
+        .filter((p) => !p.auction && (p.featured || p.dealPercent))
+        .sort(
+          (a, b) =>
+            (b.dealPercent ?? 0) - (a.dealPercent ?? 0) || Number(b.featured) - Number(a.featured)
+        )
+        .slice(0, 6),
+    [allProducts]
+  );
   const dealsUnder20k = useMemo(
     () =>
       allProducts
         .filter((p) => !p.auction && p.priceNum <= 20000)
         .sort((a, b) => (b.dealPercent ?? 0) - (a.dealPercent ?? 0) || a.priceNum - b.priceNum)
-        .slice(0, 10),
+        .slice(0, 6),
     [allProducts]
   );
+  const trendingToday = useMemo(() => {
+    const trending = allProducts
+      .filter((p) => p.trending && !p.auction)
+      .sort((a, b) => b.sold - a.sold);
+    const source = trending.length >= 4 ? trending : [...allProducts].sort((a, b) => b.sold - a.sold);
+    return source.slice(0, 6);
+  }, [allProducts]);
   const auctions = useMemo(
     () => allProducts.filter((p) => p.auction).sort((a, b) => (a.auction!.endsAt - b.auction!.endsAt)).slice(0, 3),
     [allProducts]
@@ -251,14 +417,14 @@ export default function HomePage() {
     [allVendors]
   );
   const bestSellers = useMemo(
-    () => [...allProducts].sort((a, b) => b.sold - a.sold).slice(0, 5),
+    () => [...allProducts].sort((a, b) => b.sold - a.sold).slice(0, 6),
     [allProducts]
   );
   const newArrivals = useMemo(
     () =>
       [...allProducts]
         .sort((a, b) => Number(b.id.replace(/\D/g, "")) - Number(a.id.replace(/\D/g, "")))
-        .slice(0, 5),
+        .slice(0, 6),
     [allProducts]
   );
   const forYou = useMemo(() => {
@@ -272,37 +438,88 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
+      {/* CATEGORY STRIP */}
+      <CategoryStrip />
+
       {/* HERO — promotional banner carousel */}
       <HeroCarousel />
 
-      {/* FLASH SALES — limited-time discounted picks under the hero */}
-      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-promo">
-              <Zap className="h-3 w-3" /> Limited time
-            </p>
-            <h2 className="font-display text-[22px] font-extrabold leading-tight text-navy sm:text-[26px]">
-              Flash sales
-            </h2>
-            <p className="mt-1 text-[12px] leading-relaxed text-muted">
-              Steep discounts from verified stalls — while stock lasts.
-            </p>
-          </div>
-          <Link
-            href="/search?deal=flash"
-            className="group inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-[11.5px] font-semibold text-navy transition hover:border-brand hover:text-brand-dark"
-          >
-            View all flash sales
-            <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
-          {flashSales.map((p) => (
-            <div key={p.id} className="w-[46vw] shrink-0 snap-start sm:w-auto">
-              <ProductCard product={p} compact />
+      {/* FLASH SALES — crimson container, rail with arrows + live stock strips */}
+      <section id="flash-sales" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-5 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-sale p-4 shadow-[0_28px_60px_-36px_rgba(165,0,52,0.75)] sm:p-6">
+          <div className="texture-dots pointer-events-none absolute inset-0 opacity-20" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-cta/15 blur-3xl" />
+
+          <div className="relative flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur">
+                  <Zap className="h-4 w-4 fill-white" />
+                </span>
+                <h2 className="font-display text-[24px] font-extrabold leading-none text-white sm:text-[30px]">
+                  Flash sales
+                </h2>
+                <FlashCountdown />
+              </div>
+              <p className="mt-2 max-w-md text-[11.5px] leading-relaxed text-white/70">
+                Steep discounts from verified stalls — stock is live and drops fast.
+              </p>
             </div>
-          ))}
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    flashRail.current?.scrollBy({ left: -320, behavior: "smooth" })
+                  }
+                  aria-label="Scroll flash sales left"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-sale"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => flashRail.current?.scrollBy({ left: 320, behavior: "smooth" })}
+                  aria-label="Scroll flash sales right"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-sale"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+              <Link
+                href="/search?deal=flash"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-cta-dark px-3.5 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-cta-dark-hover"
+              >
+                See all <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div
+            ref={flashRail}
+            className="no-scrollbar relative -mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+          >
+            {!hydrated
+              ? Array.from({ length: 4 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="w-[62vw] shrink-0 overflow-hidden rounded-2xl bg-white/95 sm:w-[220px]"
+                  >
+                    <div className="skeleton aspect-square" />
+                    <div className="space-y-2 p-3">
+                      <div className="skeleton h-2 w-16 rounded-full" />
+                      <div className="skeleton h-3 w-full rounded-full" />
+                      <div className="skeleton h-8 w-full rounded-xl" />
+                    </div>
+                  </div>
+                ))
+              : flashSales.map((p) => (
+                  <div key={p.id} className="w-[62vw] shrink-0 snap-start sm:w-[210px]">
+                    <ProductCard product={p} compact showStock />
+                  </div>
+                ))}
+          </div>
         </div>
       </section>
 
@@ -331,16 +548,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* DEALS UNDER 20K */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-        <SectionHead
-          eyebrow="Budget finds"
-          title="Deals under 20K"
-          subtitle="Quality picks for less than UGX 20,000 — from stalls you can trust."
-          href="/search?max=20000"
-          linkLabel="Shop under 20K"
-        />
-        <ProductRow products={dealsUnder20k} />
+      {/* MARKET DAY DEALS — purple promo container */}
+      <section id="market-day-deals" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-10 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-promo-soft p-4 sm:p-7">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-white/60 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-promo/10 blur-3xl" />
+          <div className="relative">
+            <SectionHead
+              eyebrow="Up to 20% off"
+              title="Market Day Deals"
+              subtitle="Verified stalls dropping prices for Market Day — pay once, collect or get it delivered."
+              href="/search?deal=market-day"
+              linkLabel="See all deals"
+            />
+            {hydrated ? <ProductRow products={marketDayDeals} /> : <ProductSkeleton count={5} />}
+          </div>
+        </div>
+      </section>
+
+      {/* UNDER UGX 20,000 — light green budget container */}
+      <section id="under-20k" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-10 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl border border-discount/10 bg-discount-soft p-4 sm:p-7">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/70 blur-2xl" />
+          <div className="relative">
+            <SectionHead
+              eyebrow="Budget finds"
+              title="Under UGX 20,000"
+              subtitle="Everyday essentials, fresh food and small treats — without the big spend."
+              href="/search?max=20000"
+              linkLabel="Shop under 20K"
+            />
+            {hydrated ? <ProductRow products={dealsUnder20k} /> : <ProductSkeleton count={5} />}
+          </div>
+        </div>
       </section>
 
       {/* PROMO BANNERS */}
@@ -367,7 +607,7 @@ export default function HomePage() {
 
           <Link
             href="/search?deal=market-day"
-            className="group relative overflow-hidden rounded-2xl border border-[#F7D3D6] bg-promo-soft p-6 transition hover:shadow-card sm:p-8"
+            className="group relative overflow-hidden rounded-2xl border border-promo/15 bg-promo-soft p-6 transition hover:shadow-card sm:p-8"
           >
             <span className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/50 blur-2xl" />
             <span className="relative inline-flex items-center gap-1 rounded-full bg-promo px-2.5 py-1 text-[10px] font-bold text-white">
@@ -425,7 +665,7 @@ export default function HomePage() {
           href="/search?sort=rating"
           linkLabel="Shop best sellers"
         />
-        <ProductRow products={bestSellers} />
+        {hydrated ? <ProductRow products={bestSellers} /> : <ProductSkeleton count={5} />}
       </section>
 
       {/* NEW ARRIVALS */}
@@ -438,7 +678,24 @@ export default function HomePage() {
             href="/search?sort=newest"
             linkLabel="See what's new"
           />
-          <ProductRow products={newArrivals} />
+          {hydrated ? <ProductRow products={newArrivals} /> : <ProductSkeleton count={5} />}
+        </div>
+      </section>
+
+      {/* TRENDING TODAY — teal-tinted rhythm break */}
+      <section id="trending-today" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-12 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl border border-brand/10 bg-brand-soft p-4 sm:p-7">
+          <div className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-white/60 blur-3xl" />
+          <div className="relative">
+            <SectionHead
+              eyebrow="Moving fast"
+              title="Trending today"
+              subtitle="What shoppers are adding to their baskets right now."
+              href="/search?sort=rating"
+              linkLabel="See all trending"
+            />
+            {hydrated ? <ProductRow products={trendingToday} /> : <ProductSkeleton count={5} />}
+          </div>
         </div>
       </section>
 
@@ -452,9 +709,17 @@ export default function HomePage() {
                 Buy it. Offer it. Bid it.
               </h2>
             </div>
-            <p className="max-w-sm text-xs leading-relaxed text-muted">
-              Sellers choose which formats they accept. You always see the final price before you pay.
-            </p>
+            <div className="flex max-w-md flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <p className="text-xs leading-relaxed text-muted">
+                Sellers choose which formats they accept. You always see the final price before you pay.
+              </p>
+              <Link
+                href="/search"
+                className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cta-dark px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-cta-dark-hover"
+              >
+                See all <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             {[
@@ -518,49 +783,35 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* AUCTIONS */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <div className="overflow-hidden rounded-3xl border border-[#F7D3D6] bg-[linear-gradient(135deg,#FCEBEC_0%,#FFF7F7_60%,#FFFFFF_100%)] p-5 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-promo/10 text-promo">
-                  <Gavel className="h-4 w-4" />
-                </span>
-                <h2 className="font-display text-[26px] font-extrabold text-navy sm:text-[32px]">Auctions closing soon</h2>
-                <Badge tone="danger" className="hidden sm:inline-flex">Live now</Badge>
-              </div>
-              <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted">
-                One-of-a-kind pieces from independent makers. Bid once — we auto-notify you if you&apos;re outbid.
-              </p>
-            </div>
-            <Link href="/search?format=auction" className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-promo hover:underline">
-              All auctions <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {auctions.map((p) => (
-              <Link
-                key={p.id}
-                href={`/product/${p.id}`}
-                className="group flex gap-3 rounded-2xl border border-white bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-card"
-              >
-                <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl text-2xl" style={{ backgroundColor: p.bg }}>
-                  <ProductArt name={p.name} image={p.image} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-brand-dark">
-                    {allVendors[p.vendorId]?.name}
-                  </p>
-                  <p className="line-clamp-2 text-sm font-semibold leading-tight text-navy">{p.name}</p>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-base font-extrabold text-promo">{formatUGX(p.auction!.currentBid)}</span>
-                    <span className="text-[10px] text-muted">{p.auction!.bids} bids</span>
-                  </div>
-                  <Countdown endsAt={p.auction!.endsAt} className="text-[10px] font-semibold text-muted" />
+      {/* LIVE AUCTIONS — crimson-tinted container with bid countdowns */}
+      <section id="live-auctions" className="mx-auto max-w-7xl scroll-mt-40 px-4 pt-12 sm:px-6">
+        <div className="overflow-hidden rounded-3xl border border-sale/10 bg-sale-soft p-4 sm:p-7">
+          <div className="relative">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-sale">
+                  <Gavel className="h-3 w-3" /> Bid before they close
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-[26px] font-extrabold leading-tight text-navy sm:text-[32px]">
+                    Live auctions
+                  </h2>
+                  <span className="inline-flex items-center rounded-full bg-sale px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white">
+                    Live now
+                  </span>
                 </div>
+                <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-muted">
+                  One-of-a-kind pieces from independent makers. Bid once — we notify you if you&apos;re outbid.
+                </p>
+              </div>
+              <Link
+                href="/search?format=auction"
+                className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cta-dark px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-cta-dark-hover"
+              >
+                See all auctions <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
               </Link>
-            ))}
+            </div>
+            {hydrated ? <ProductRow products={auctions} /> : <ProductSkeleton count={5} />}
           </div>
         </div>
       </section>
@@ -576,12 +827,20 @@ export default function HomePage() {
               Picked for you, {firstName}
             </h2>
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-muted">
-            <TrendingUp className="h-3.5 w-3.5 text-brand" />
-            Updated from your views, wishlist and follows
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 text-[11px] text-muted">
+              <TrendingUp className="h-3.5 w-3.5 text-brand" />
+              Updated from your views, wishlist and follows
+            </div>
+            <Link
+              href="/search?sort=rating"
+              className="group inline-flex items-center gap-1.5 rounded-full bg-cta-dark px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-cta-dark-hover"
+            >
+              See all <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </Link>
           </div>
         </div>
-        <ProductRow products={forYou} />
+        {hydrated ? <ProductRow products={forYou} /> : <ProductSkeleton count={5} />}
       </section>
 
       {/* REVIEWS / TRUST */}
@@ -590,6 +849,8 @@ export default function HomePage() {
           eyebrow="Buyer protection"
           title="Trusted by shoppers and sellers"
           subtitle="Every order is escrow protected, every stall is verified, and every review is from a real buyer."
+          href="/search?sort=rating"
+          linkLabel="Shop top rated"
         />
         <div className="grid gap-3 md:grid-cols-3">
           {[
@@ -633,7 +894,7 @@ export default function HomePage() {
                 offers and auctions, and get paid to MTN, Airtel or your bank — with 8% flat commission.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
-                <Link href="/sell" className="inline-flex items-center gap-1.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark transition hover:bg-teal-50">
+                <Link href="/sell" className="inline-flex items-center gap-1.5 rounded-full bg-cta-dark px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-14px_rgba(194,65,12,0.9)] transition hover:bg-cta-dark-hover">
                   Open your stall <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="/sell#fees" className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">

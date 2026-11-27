@@ -76,12 +76,12 @@ export function VendorOnboarding() {
     return form.terms;
   }, [step, form]);
 
-  function submit() {
+  async function submit() {
     const payoutMethod =
       form.payoutType === "Bank"
         ? `${form.bankName} · ${form.accountNumber}`
         : `${form.payoutType} · ${form.payoutPhone}`;
-    const id = submitApplication({
+    const id = await submitApplication({
       businessName: form.businessName,
       owner: form.owner,
       phone: form.phone,

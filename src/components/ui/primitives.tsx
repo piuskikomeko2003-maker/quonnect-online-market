@@ -76,7 +76,7 @@ export function Badge({
     teal: "bg-teal-100 text-teal-900 border-teal-100",
     lime: "bg-teal-100 text-teal-900 border-teal-100",
     amber: "bg-[#FFF8E1] text-[#8A6100] border-[#F6E6B4]",
-    danger: "bg-promo-soft text-promo border-[#F7D3D6]",
+    danger: "bg-sale-soft text-sale border-sale/15",
     white: "bg-white/15 text-white border-white/25",
   };
   return (

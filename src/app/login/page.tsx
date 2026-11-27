@@ -1,194 +1,172 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Check,
-  Lock,
-  ShieldCheck,
-  ShoppingBag,
-  Smartphone,
-  Star,
-  Store,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, BadgeCheck, Lock, Mail, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import { useMarket } from "@/components/providers/MarketplaceProvider";
-import { Badge, Button, Field, inputClass } from "@/components/ui/primitives";
+import { Button, Field, inputClass } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
-const ROLES = [
-  { id: "buyer", label: "Shopper", sub: "Buy & track orders", icon: ShoppingBag },
-  { id: "vendor", label: "Vendor", sub: "Run your stall", icon: Store },
-  { id: "admin", label: "Admin", sub: "Platform control", icon: ShieldCheck },
-] as const;
+const DEMOS = [
+  { label: "Shopper", email: "sarah@quonnect.test", next: "/account", icon: ShoppingBag },
+  { label: "Vendor", email: "nakato@quonnect.test", next: "/vendor", icon: Store },
+  { label: "Admin", email: "admin@quonnect.test", next: "/admin", icon: ShieldCheck },
+];
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
-  const { login, user } = useMarket();
-  const [role, setRole] = useState<"buyer" | "vendor" | "admin">("buyer");
-  const [name, setName] = useState(user.name || "Sarah Namutebi");
-  const [phone, setPhone] = useState(user.phone || "+256 772 908 441");
-  const [step, setStep] = useState<"details" | "otp">("details");
-  const [otp, setOtp] = useState("");
+  const params = useSearchParams();
+  const next = params.get("next");
+  const { signIn } = useMarket();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  function submitDetails(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
-    setStep("otp");
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const result = await signIn(email, password);
+      router.replace(
+        next || (result.role === "admin" ? "/admin" : result.role === "vendor" ? "/vendor" : "/account")
+      );
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not sign in");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function verify(e: React.FormEvent) {
-    e.preventDefault();
-    const vendorId = role === "vendor" ? "v1" : undefined;
-    login(role, name.trim(), phone.trim(), vendorId);
-    router.push(role === "admin" ? "/admin" : role === "vendor" ? "/vendor" : "/account");
-  }
-
-  function demo(nextRole: "buyer" | "vendor" | "admin") {
-    const label = nextRole === "vendor" ? "Nakato Josephine" : nextRole === "admin" ? "Platform Admin" : "Sarah Namutebi";
-    login(nextRole, label, phone, nextRole === "vendor" ? "v1" : undefined);
-    router.push(nextRole === "admin" ? "/admin" : nextRole === "vendor" ? "/vendor" : "/account");
+  async function demo(account: (typeof DEMOS)[number]) {
+    setBusy(true);
+    setError("");
+    try {
+      await signIn(account.email, "Quonnect123!");
+      router.replace(next || account.next);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not sign in to the demo account");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-64px)] max-w-6xl items-stretch gap-0 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_1fr]">
+    <div className="mx-auto grid min-h-[calc(100vh-64px)] max-w-6xl items-stretch px-4 py-8 sm:px-6 lg:grid-cols-2">
       <div className="hidden overflow-hidden rounded-l-3xl bg-teal-950 p-8 text-white lg:flex lg:flex-col lg:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-3 py-1.5 text-[10px] font-bold text-lime">
-            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-lime" /> Market Day is live
+            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-lime" /> One Quonnect account
           </span>
           <h1 className="mt-5 font-display text-4xl font-semibold leading-tight">
-            One account.
+            Shop the market.
             <br />
-            <span className="text-lime">The whole market.</span>
+            <span className="text-lime">Run your stall.</span>
           </h1>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">
-            Track orders, keep a watchlist, follow stalls and manage your vendor hub — all protected by escrow.
+            The same email and password work in the Quonnect Vendor App. One account, one stall, one set of orders and finances.
           </p>
           <div className="mt-6 space-y-2.5">
-            {[
-              { icon: ShieldCheck, text: "Escrow on every order" },
-              { icon: BadgeCheck, text: "Verified vendors only" },
-              { icon: Wallet, text: "MTN, Airtel & card" },
-            ].map((item) => (
-              <div key={item.text} className="flex items-center gap-2 text-[11px] text-white/70">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10"><item.icon className="h-3 w-3 text-lime" /></span>
-                {item.text}
+            {["Escrow on every order", "Verified vendors only", "Shared with the Vendor App"].map((text) => (
+              <div key={text} className="flex items-center gap-2 text-[11px] text-white/70">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10">
+                  <BadgeCheck className="h-3 w-3 text-lime" />
+                </span>
+                {text}
               </div>
             ))}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-[10px] font-bold text-teal-950">AB</span>
-            <div>
-              <p className="text-[11px] font-bold">Amina Beauty Bar</p>
-              <p className="flex items-center gap-1 text-[9px] text-white/50">
-                Jinja · 4.8
-                <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
-                · 2,110 followers
-              </p>
-            </div>
-            <Badge tone="white" className="ml-auto">Verified</Badge>
-          </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-white/55">
-            “The escrow model means I never chase a buyer for money. I just pack the order.”
-          </p>
-        </div>
+        <p className="text-[10px] leading-relaxed text-white/40">
+          This screen uses Supabase Auth. Passwords are never stored by Quonnect.
+        </p>
       </div>
 
       <div className="card-surface flex flex-col justify-center rounded-3xl p-6 sm:p-8 lg:rounded-l-none lg:border-l-0">
-        {step === "details" ? (
-          <form onSubmit={submitDetails}>
-            <Link href="/" className="flex items-center gap-2 lg:hidden">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">Q</span>
-              <span className="font-display text-lg font-semibold text-teal-950">Quonnect Market</span>
-            </Link>
-            <h2 className="mt-4 font-display text-2xl font-semibold text-teal-950 lg:mt-0">Sign in or create an account</h2>
-            <p className="mt-1 text-[11px] text-muted">Choose how you want to use Quonnect. You can switch later.</p>
+        <Link href="/" className="flex items-center gap-2 lg:hidden">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">Q</span>
+          <span className="font-display text-lg font-semibold text-teal-950">Quonnect Market</span>
+        </Link>
+        <h2 className="mt-4 font-display text-2xl font-semibold text-teal-950 lg:mt-0">Sign in</h2>
+        <p className="mt-1 text-[11px] text-muted">Use the same account as the Vendor App.</p>
 
-            <div className="mt-4 grid grid-cols-3 gap-1.5">
-              {ROLES.map((option) => {
-                const Icon = option.icon;
-                return (
-                  <button
-                    type="button"
-                    key={option.id}
-                    onClick={() => setRole(option.id)}
-                    className={cn(
-                      "flex flex-col items-center gap-1 rounded-xl border p-2.5 transition",
-                      role === option.id ? "border-teal-700 bg-teal-100/50" : "border-line bg-white hover:border-teal-500"
-                    )}
-                  >
-                    <Icon className={cn("h-4 w-4", role === option.id ? "text-teal-800" : "text-muted")} />
-                    <span className="text-[10px] font-bold text-ink">{option.label}</span>
-                    <span className="text-[8px] text-muted">{option.sub}</span>
-                  </button>
-                );
-              })}
+        <form onSubmit={submit} className="mt-5 space-y-3">
+          <Field label="Email">
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={cn(inputClass, "pl-9")}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
             </div>
+          </Field>
+          <Field label="Password">
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className={cn(inputClass, "pl-9")}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                required
+              />
+            </div>
+          </Field>
 
-            <div className="mt-4 space-y-3">
-              <Field label="Full name">
-                <div className="relative">
-                  <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input value={name} onChange={(e) => setName(e.target.value)} className={cn(inputClass, "pl-9")} placeholder="Your name" required />
-                </div>
-              </Field>
-              <Field label="Phone number" hint="We'll send a one-time code by SMS.">
-                <div className="relative">
-                  <Smartphone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input value={phone} onChange={(e) => setPhone(e.target.value)} className={cn(inputClass, "pl-9")} placeholder="+256 7xx xxx xxx" required />
-                </div>
-              </Field>
-            </div>
+          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-[11px] text-red-700">{error}</p>}
 
-            <Button type="submit" variant="primary" size="lg" full className="mt-4">
-              Continue <ArrowRight className="h-4 w-4" />
-            </Button>
+          <div className="flex items-center justify-between text-[10.5px]">
+            <Link href="/forgot-password" className="font-bold text-teal-700 hover:underline">Forgot password?</Link>
+            <Link href="/signup" className="font-bold text-teal-700 hover:underline">Create an account</Link>
+          </div>
 
-            <div className="my-3 flex items-center gap-2">
-              <span className="h-px flex-1 bg-line" />
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted">or try a demo account</span>
-              <span className="h-px flex-1 bg-line" />
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(["buyer", "vendor", "admin"] as const).map((r) => (
-                <button key={r} type="button" onClick={() => demo(r)} className="rounded-lg border border-line bg-white py-2 text-[9.5px] font-bold capitalize text-teal-900 hover:border-teal-500">
-                  {r}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-center text-[9px] leading-relaxed text-muted">
-              By continuing you agree to the marketplace terms. This is a prototype — no real SMS or payment is sent.
-            </p>
-          </form>
-        ) : (
-          <form onSubmit={verify}>
-            <button type="button" onClick={() => setStep("details")} className="text-[10px] font-bold text-teal-700 hover:underline">← Change details</button>
-            <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-100 text-teal-700"><Smartphone className="h-6 w-6" /></div>
-            <h2 className="mt-3 font-display text-2xl font-semibold text-teal-950">Enter your code</h2>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">We sent a 6-digit code to <strong className="text-ink">{phone}</strong>. Demo code: <strong className="text-ink">123456</strong>.</p>
-            <input
-              value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              className={cn(inputClass, "mt-4 text-center font-mono text-2xl tracking-[0.5em]")}
-              placeholder="······"
-              inputMode="numeric"
-            />
-            <Button type="submit" variant="primary" size="lg" full className="mt-3" disabled={otp.length < 6}>
-              <Lock className="h-4 w-4" /> Verify & sign in as {role}
-            </Button>
-            <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-teal-100/60 px-3 py-2 text-[9.5px] text-teal-900">
-              <Check className="h-3 w-3" /> Your phone is verified. No password to remember.
-            </div>
-          </form>
-        )}
+          <Button type="submit" variant="primary" size="lg" full disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"} <ArrowRight className="h-4 w-4" />
+          </Button>
+        </form>
+
+        <div className="my-5 flex items-center gap-2">
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-[9px] font-bold uppercase tracking-wider text-muted">demo accounts</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {DEMOS.map((account) => (
+            <button
+              key={account.label}
+              type="button"
+              disabled={busy}
+              onClick={() => void demo(account)}
+              className="flex flex-col items-center gap-1 rounded-lg border border-line bg-white px-1.5 py-2 text-[9.5px] font-bold text-teal-900 hover:border-teal-500 disabled:opacity-50"
+            >
+              <account.icon className="h-3.5 w-3.5" />
+              {account.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-center text-[9px] leading-relaxed text-muted">
+          Demo password: <strong>Quonnect123!</strong> · seeded accounts only
+        </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-16 text-sm text-muted">Loading sign in…</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

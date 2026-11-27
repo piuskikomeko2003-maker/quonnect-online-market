@@ -1,3 +1,5 @@
+> **⚠ Phase 1 update (27 Nov 2026):** This document describes the original localStorage prototype and is kept for historical context. The live implementation now uses Supabase Auth + Postgres + RLS + Realtime. For the current data model, screens and operations read [`PHASE1_AUDIT.md`](PHASE1_AUDIT.md), [`PHASE1_REPORT.md`](PHASE1_REPORT.md), [`CRUD_CHECKLIST.md`](CRUD_CHECKLIST.md) and [`PHASE2_HANDOFF.md`](PHASE2_HANDOFF.md). `src/data/seed.ts` has been removed and replaced by `supabase/seed.sql` + the data layer in `src/lib/data/`.
+
 # Quonnect Market — System & Data Documentation
 
 > **What this is:** a working front-end prototype of a multi-vendor, escrow-protected marketplace for Uganda. It has **no server, no API routes, no database driver, and no real payments**. The "database" is a single `localStorage` JSON document; the "pipeline" is React state + seed constants.

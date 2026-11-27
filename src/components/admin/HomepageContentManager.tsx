@@ -15,7 +15,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { CATEGORIES } from "@/data/seed";
+import { CATEGORIES } from "@/lib/market-categories";
 import {
   categoryName,
   categoryOptions,

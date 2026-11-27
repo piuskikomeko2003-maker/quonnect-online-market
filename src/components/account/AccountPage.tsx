@@ -198,6 +198,9 @@ export function AccountPage() {
               <Link href="/sell/onboarding" className="flex items-center gap-1.5 rounded-lg bg-lime/25 px-2.5 py-2 text-[10.5px] font-bold text-teal-900 hover:bg-lime/40">
                 <Store className="h-3.5 w-3.5" /> Open your own stall <ChevronRight className="ml-auto h-3 w-3" />
               </Link>
+              <Link href="/account/security" className="mt-1.5 flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[10.5px] font-bold text-muted hover:bg-sand">
+                <ShieldCheck className="h-3.5 w-3.5" /> Security & password <ChevronRight className="ml-auto h-3 w-3" />
+              </Link>
             </div>
           </div>
         </aside>

@@ -31,6 +31,7 @@ import {
   Modal,
   inputClass,
 } from "@/components/ui/primitives";
+import { PaymentBadges } from "@/components/ui/PaymentBadges";
 import {
   deliveryFeeFor,
   deliveryLabel,
@@ -62,6 +63,7 @@ export function CheckoutPage() {
     placeOrder,
     addAddress,
     hydrated,
+    pushToast,
   } = useMarket();
 
   const [addressId, setAddressId] = useState<string>(addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? "");
@@ -162,25 +164,30 @@ export function CheckoutPage() {
     );
   }
 
-  function handlePlaceOrder(e: React.FormEvent) {
+  async function handlePlaceOrder(e: React.FormEvent) {
     e.preventDefault();
     if (!accepted) return;
     setPlacing(true);
-    const orderId = placeOrder({
-      vendorIds: rows.map((r) => r.id),
-      fulfillment: Object.fromEntries(rows.map((r) => [r.id, r.method])),
-      promos: Object.fromEntries(rows.filter((r) => r.promo).map((r) => [r.id, r.promo!.code])),
-      address: selectedAddress,
-      paymentMethod: effectivePayment,
-      buyerName,
-      buyerPhone,
-    });
-    setTimeout(() => router.push(`/orders/${orderId}?new=1`), 400);
+    try {
+      const orderId = await placeOrder({
+        vendorIds: rows.map((r) => r.id),
+        fulfillment: Object.fromEntries(rows.map((r) => [r.id, r.method])),
+        promos: Object.fromEntries(rows.filter((r) => r.promo).map((r) => [r.id, r.promo!.code])),
+        address: selectedAddress,
+        paymentMethod: effectivePayment,
+        buyerName,
+        buyerPhone,
+      });
+      setTimeout(() => router.push(`/orders/${orderId}?new=1`), 400);
+    } catch (cause) {
+      pushToast("Checkout failed", cause instanceof Error ? cause.message : "Try again", "error");
+      setPlacing(false);
+    }
   }
 
-  function saveAddress(e: React.FormEvent) {
+  async function saveAddress(e: React.FormEvent) {
     e.preventDefault();
-    const id = addAddress(newAddress);
+    const id = await addAddress(newAddress);
     setAddressId(id);
     setAddOpen(false);
     setNewAddress({ label: "Home", recipient: buyerName, phone: buyerPhone, line1: "", city: "Kampala", region: "Central" });
@@ -388,6 +395,7 @@ export function CheckoutPage() {
                 </h2>
                 <Badge tone="teal"><Lock className="h-3 w-3" /> Held in escrow</Badge>
               </div>
+              <PaymentBadges className="mb-3" />
               <div className="grid gap-2 sm:grid-cols-2">
                 {PAYMENT_METHODS.map((method) => {
                   const Icon = method.icon;
@@ -468,7 +476,7 @@ export function CheckoutPage() {
                   </span>
                 </label>
 
-                <Button type="submit" variant="primary" size="lg" full disabled={!accepted || placing} className="font-extrabold">
+                <Button type="submit" variant="primary" size="lg" full disabled={!accepted || placing} className="bg-cta-dark font-extrabold hover:bg-cta-dark-hover">
                   {placing ? "Holding payment…" : <><Lock className="h-4 w-4" /> Pay {formatUGX(totals.total)}</>}
                 </Button>
                 <p className="flex items-center justify-center gap-1 text-center text-[9px] text-muted">

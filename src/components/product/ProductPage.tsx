@@ -233,7 +233,7 @@ export function ProductPage() {
               <div className="absolute left-3 top-3 flex flex-col gap-1.5">
                 {product.featured && <Badge tone="danger" className="border-transparent bg-promo text-white">Market Day deal</Badge>}
                 {product.dealPercent && !product.featured && (
-                  <span className="inline-flex items-center rounded-full bg-promo px-2.5 py-1 text-[10px] font-bold text-white">−{product.dealPercent}% off</span>
+                  <span className="inline-flex items-center rounded-full bg-discount px-2.5 py-1 text-[10px] font-bold text-white">−{product.dealPercent}% off</span>
                 )}
                 {isAuction && <Badge tone="amber"><Gavel className="h-3 w-3" /> Live auction</Badge>}
                 {product.stock <= 10 && <Badge tone="danger">Only {product.stock} left</Badge>}
@@ -327,7 +327,7 @@ export function ProductPage() {
                         <p className="text-sm font-medium text-muted line-through">{formatUGX(compareAt)}</p>
                       )}
                       {product.dealPercent && (
-                        <span className="rounded-full bg-promo px-2 py-0.5 text-[10px] font-bold text-white">−{product.dealPercent}%</span>
+                        <span className="rounded-full bg-discount px-2 py-0.5 text-[10px] font-bold text-white">−{product.dealPercent}%</span>
                       )}
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted">

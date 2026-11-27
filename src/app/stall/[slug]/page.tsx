@@ -1,10 +1,5 @@
 import { Suspense } from "react";
 import { VendorStallPage } from "@/components/stall/VendorStallPage";
-import { VENDORS } from "@/data/seed";
-
-export function generateStaticParams() {
-  return Object.values(VENDORS).map((vendor) => ({ slug: vendor.slug }));
-}
 
 export default function Page() {
   return (

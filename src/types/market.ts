@@ -12,6 +12,8 @@ export interface Category {
   id: CategoryId | "all";
   name: string;
   blurb?: string;
+  dbId?: string;
+  slug?: string;
 }
 
 export interface Vendor {
@@ -60,6 +62,8 @@ export interface Product {
   name: string;
   priceNum: number;
   image?: string;
+  /** Gallery photos when a vendor uploads more than one image. */
+  images?: string[];
   desc: string;
   category: CategoryId;
   condition: "New" | "Used" | "Refurbished" | "Handmade";
@@ -158,6 +162,10 @@ export interface VendorOrderGroup {
   courier?: string;
   escrowHeld: boolean;
   releasedAt?: number;
+  /** Database row id for this vendor's order. */
+  dbId?: string;
+  /** Shared checkout id for multi-vendor orders. */
+  checkoutId?: string;
 }
 
 export interface TimelineEvent {
@@ -227,6 +235,7 @@ export interface Claim {
 
 export interface VendorApplication {
   id: string;
+  applicantUserId?: string | null;
   businessName: string;
   owner: string;
   phone: string;
@@ -256,6 +265,22 @@ export interface Notification {
   at: number;
   read: boolean;
   kind: "order" | "offer" | "auction" | "vendor" | "system";
+}
+
+
+export interface Booking {
+  id: string;
+  vendorId: string;
+  customerId: string;
+  title: string;
+  bookingDate: string;
+  timeSlot: string;
+  status: "pending" | "confirmed" | "completed" | "cancelled";
+  total: number;
+  contactName: string;
+  contactPhone: string;
+  notes?: string;
+  createdAt: number;
 }
 
 export interface UserSession {

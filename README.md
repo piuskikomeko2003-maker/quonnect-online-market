@@ -6,13 +6,13 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 
 > **Product & technical blueprint:** [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) — discovery, dual buying formats, vendor onboarding, multi-vendor cart architecture, escrow settlement, fulfilment and CTA strategy.
 >
-> **Implementation & data documentation:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — runtime architecture, seed → localStorage data pipeline, full CRUD reference, order/escrow flows, customisation tokens, production schema mapping and known prototype gaps.
+**Phase 1 status:** the marketplace is now wired to the **shared Quonnect Supabase project** used by the Vendor App. Authentication, profiles, stalls, products, cart, orders, bookings, reviews, chat and finance are real database rows protected by RLS. See [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md) and [`docs/PHASE2_HANDOFF.md`](docs/PHASE2_HANDOFF.md).
 
 ---
 
 ## What is included
 
-This repository is a **fully interactive marketplace prototype**. Commerce flows run without a payment backend, persist in `localStorage`, and are ready to be wired to real payment/KYC/notification services. Homepage, navigation and banner content is now managed end-to-end on the server (SQLite + media storage) with draft/publish and server-verified admin sessions.
+This repository is **Phase 1 of the Quonnect Online Market**: a fully interactive marketplace backed by Supabase. Business data (vendors, products, cart, orders, bookings, reviews, messages, finance) is shared with the Vendor App. Payments are simulated at the order-confirmation boundary, so no real money moves yet. Homepage/navigation CMS content remains in the local SQLite store and is now gated by Supabase admin identity.
 
 ### Buyer experience
 - **Homepage discovery** — live Market Day countdown, autocomplete search, categories, curated deals, trending stalls, auctions ending soon, personalised "picked for you" feed.
@@ -57,7 +57,12 @@ This repository is a **fully interactive marketplace prototype**. Commerce flows
 | `/sell/onboarding` | Vendor KYC/onboarding wizard |
 | `/vendor` | Seller hub dashboard |
 | `/admin` | Super admin panel |
-| `/login` | Demo sign-in and role switch |
+| `/login` | Shared Supabase sign-in (email + password) |
+| `/signup` | Shared Supabase sign-up; optional vendor profile |
+| `/forgot-password` | Supabase recovery email |
+| `/reset-password` | Set a new password from the recovery link |
+| `/auth/confirm` | Email / recovery link exchange |
+| `/account/security` | Profile, password and session settings |
 
 ---
 
@@ -71,18 +76,81 @@ npm start          # production server
 npm run lint
 ```
 
-> **Note:** the project uses Tailwind v4 through `@tailwindcss/turbopack`. Run the default Turbopack scripts (`npm run dev` / `npm run build`). Webpack variants are available but Tailwind utility generation is configured for Turbopack.
+### Environment
+
+Copy `.env.example` to `.env.local` and use the **same Supabase project** as the Vendor App:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Never put `SUPABASE_SERVICE_ROLE_KEY` in this app. It is only needed by developer migration/seed scripts.
+
+### Apply migrations
+
+The canonical migration history lives in the Vendor App (`quonnect-vendor-app/supabase/migrations/`). Phase 1 adds five new ordered files (also copied into this repo under `supabase/migrations/`):
+
+```text
+20261127_01_shared_identity.sql
+20261127_02_marketplace_core.sql
+20261127_03_marketplace_rls.sql
+20261127_04_marketplace_triggers_views.sql
+20261127_05_storage_realtime.sql
+```
+
+From the linked project:
+
+```bash
+cd ../quonnect-vendor-app
+npx supabase link --project-ref <ref>
+npx supabase db push
+```
+
+Then seed the marketplace demo data:
+
+```bash
+psql "$DATABASE_URL" -f supabase/seed.sql
+# or, from this repo:
+psql "$DATABASE_URL" -f supabase/seed.sql
+```
+
+Run the SQL verification suite:
+
+```bash
+psql "$DATABASE_URL" -f supabase/tests/phase1_rls_and_loop.sql
+```
+
+> The migrations are idempotent and additive. They never drop, rename or rewrite existing Vendor App tables or rows. Read `docs/ADMIN_DASHBOARD_CHECKLIST.md` before enabling Realtime/buckets in production.
+
+### Demo accounts (seeded)
+
+| Role | Email | Password |
+|---|---|---|
+| Shopper | `sarah@quonnect.test` | `Quonnect123!` |
+| Vendor | `nakato@quonnect.test` | `Quonnect123!` |
+| Vendor | `aminah@quonnect.test` | `Quonnect123!` |
+| Admin | `admin@quonnect.test` | `Quonnect123!` |
+
+The same credentials work in the Vendor App once its Phase 2 adaptation is applied.
 
 ### Demo tips
 
-- Use **`/login`** to switch between buyer, vendor and admin demo accounts.
-- Seller hub and admin are open in prototype mode for easy review.
-- Seed data: **8 stalls, 28 products**, offers, auctions, reviews, seeded orders and disputes.
-- State is stored in `localStorage` under `quonnect-market-v3`. Clear it to reset the demo.
-- To walk an order through its lifecycle: open an order and use the **demo vendor controls** ("Mark as packed" → "Mark dispatched" → "Mark delivered"), then **Confirm delivery** to release escrow.
-- Add items from two or more stalls to see the multi-vendor cart grouping, per-stall delivery/promos and split escrow.
+- Use `/login` demo buttons or the table above.
+- Add items from two or more stalls to see the multi-vendor cart grouping and split escrow.
+- Vendor hub → Orders: move an order from paid → processing → dispatched → delivered. The customer then confirms delivery.
+- Place an order and check the vendor's `finance_entries` (transactions) — an `Online order` income row is created automatically and de-duplicated.
+- Cart, watchlist, follows, addresses, reviews and messages now persist in Supabase, not localStorage.
 
----
+## Authentication and roles
+
+- Supabase Auth (`auth.users`) is the only identity store.
+- `profiles` is created for every signup by `handle_new_user`; roles are `customer`, `vendor`, `admin`.
+- A profile becomes a vendor when it owns a `vendors` row. "Become a vendor" / onboarding uses the `become_vendor` RPC, on the same account.
+- The role is mirrored into `auth.users.raw_app_meta_data.role`; vendor ownership is mirrored as `is_vendor` + `vendor_id`.
+- `/vendor/*` requires a vendor row; `/admin/*` requires `profiles.role = 'admin'`. RLS is the real enforcement boundary.
+- Email/password, email confirmation, recovery and password change use Supabase built-in flows only.
 
 ## Homepage & navigation content management
 
@@ -95,29 +163,7 @@ The super admin can manage customer-facing promotion content at `/admin` → **H
 
 Content is stored server-side in SQLite with **draft** and **published** copies. Customers only receive the published copy through `/api/content`; draft preview requires an authenticated admin session. Uploaded images are written to `.data/uploads` and served through `/api/media/:id`; only the media URL/path is stored in the database.
 
-### Admin authentication
-
-`/admin` now requires a server-verified session. All admin content, publish and upload APIs validate the signed `HttpOnly` session cookie and same-origin mutations on the server.
-
-Local demo credentials:
-
-```text
-admin@quonnect.ug / quonnect-admin
-```
-
-Set these environment variables before deployment:
-
-```bash
-QUONNECT_ADMIN_EMAIL=you@example.com
-QUONNECT_ADMIN_PASSWORD=a-long-random-password
-# Optional storage locations
-QUONNECT_DATA_DIR=/var/lib/quonnect
-QUONNECT_DB_PATH=/var/lib/quonnect/quonnect.db
-```
-
-> **Storage note:** this repository had no pre-existing database or object store, so the implementation uses Node 24's built-in `node:sqlite` and a filesystem media store behind an API. The data layer is isolated in `src/lib/server/db.ts` and `src/lib/server/media.ts`, so it can be swapped for Supabase/Postgres + Supabase Storage without touching the admin UI or customer components.
-
----
+Admin authentication is **Supabase identity + `profiles.role = 'admin'`**, not the legacy local password table. The SQLite admin tables are left in place for non-destructive rollout.
 
 ## Design system
 
@@ -167,9 +213,19 @@ src/
 │   ├── account/ vendor/ admin/     # Role workspaces
 │   ├── onboarding/                 # Vendor KYC wizard
 │   └── ui/                         # Primitive components + toasts
-├── data/seed.ts                    # Stalls, products, promos, reviews, orders
-├── lib/                            # Formatting, cart math, utils
-└── types/market.ts                 # Domain types
+├── lib/
+│   ├── data/                       # Supabase data layer (catalog, commerce, account, messaging)
+│   ├── supabase/                   # Browser + server clients
+│   ├── market-categories.ts        # Static navigation taxonomy
+│   └── cart.ts                     # Cart maths
+├── types/database.types.ts         # Shared DB contract
+└── types/market.ts                 # UI domain types
+
+supabase/
+├── migrations/                     # Phase 1 shared migrations (copied from Vendor App)
+├── seed.sql                        # Mock data converted to real rows
+└── tests/phase1_rls_and_loop.sql   # RLS + income + stock verification
+
 ```
 
 ---
@@ -195,9 +251,13 @@ See [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) for the full production architectur
 
 ## Prototype scope
 
-Commerce flows in this build are intentionally front-end only. The app does **not** process real payments, send SMS/email, verify real NINs, reserve real inventory, or persist marketplace commerce data to a server. The blueprint documents exactly how each capability maps to production services (Postgres, Redis, MTN/Airtel, Smile ID, Africa's Talking, courier APIs, etc.).
+Phase 1 persists all marketplace commerce data to Supabase. What is still simulated or out of scope:
 
-The **Homepage & Navigation Management** feature is the exception: its draft/published content, admin sessions and uploaded media are stored server-side. For multi-instance production deployment, set the environment variables above and point `src/lib/server/db.ts` / `src/lib/server/media.ts` at your managed Postgres and object storage.
+- No real payment gateway: checkout calls `checkout_order`, which marks payment as paid and triggers inventory + finance. Replace the payment step with the real gateway in Phase 2.
+- NIN verification is a UI state, not a Smile ID integration.
+- Email/SMS delivery is handled by Supabase Auth for verification/recovery only.
+- Homepage/navigation CMS still uses local SQLite + filesystem media; it is not part of the shared business schema.
+- The Vendor App still needs its Phase 2 adaptation to read `orders` and the new marketplace columns directly.
 
 ---
 

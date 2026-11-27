@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/data/seed";
+import { CATEGORIES } from "@/lib/market-categories";
 import { buildDefaultSiteContent } from "@/data/site-defaults";
 import type {
   CtaConfig,

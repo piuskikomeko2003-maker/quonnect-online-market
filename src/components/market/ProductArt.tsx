@@ -1,38 +1,34 @@
-/* eslint-disable @next/next/no-img-element */
+import Image from "next/image";
+import { PackageOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-function monogram(name?: string) {
-  if (!name) return "QM";
-  const words = name
-    .replace(/[^\p{L}\p{N} ]/gu, " ")
-    .split(/\s+/)
-    .filter(Boolean);
-  return words
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-}
-
 /**
- * Renders a product's artwork. Products with a generated photo show the image,
- * everything else falls back to a clean typographic monogram — no emoji.
+ * Renders a product's photo with consistent sizing. Products without a photo
+ * get a neutral "photo coming soon" mark — never initials or fake artwork.
  */
 export function ProductArt({
   name,
   image,
   className,
+  sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw",
+  priority = false,
 }: {
   name?: string;
   image?: string;
   className?: string;
+  sizes?: string;
+  priority?: boolean;
 }) {
   if (image) {
     return (
-      <img
+      <Image
         src={image}
         alt={name ?? "Product"}
-        loading="lazy"
+        width={768}
+        height={768}
+        loading={priority ? "eager" : "lazy"}
+        priority={priority}
+        sizes={sizes}
         className={cn("h-full w-full object-cover", className)}
       />
     );
@@ -40,13 +36,13 @@ export function ProductArt({
 
   return (
     <span
-      aria-hidden="true"
+      aria-label={name ?? "Product photo unavailable"}
       className={cn(
-        "select-none font-display font-extrabold uppercase leading-none tracking-tight text-navy/30",
+        "flex h-full w-full items-center justify-center bg-[#F3F0E9] text-navy/30",
         className
       )}
     >
-      {monogram(name)}
+      <PackageOpen className="h-5 w-5" aria-hidden="true" />
     </span>
   );
 }

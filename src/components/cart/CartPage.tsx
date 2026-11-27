@@ -24,6 +24,7 @@ import {
 import { useMarket } from "@/components/providers/MarketplaceProvider";
 import { ProductArt } from "@/components/market/ProductArt";
 import { Badge, Button, EmptyState } from "@/components/ui/primitives";
+import { PaymentBadges } from "@/components/ui/PaymentBadges";
 import {
   deliveryLabel,
   formatUGX,
@@ -438,19 +439,14 @@ export function CartPage() {
                   full
                   disabled={summary.stalls === 0}
                   onClick={() => goToCheckout(summary.selectedVendorIds)}
-                  className="mt-1 font-extrabold"
+                  className="mt-1 bg-cta-dark font-extrabold hover:bg-cta-dark-hover"
                 >
                   <ShieldCheck className="h-4 w-4" /> Checkout {summary.stalls} {summary.stalls === 1 ? "stall" : "stalls"}
                 </Button>
                 <p className="text-center text-[9.5px] leading-relaxed text-muted">
                   Funds are held in escrow and split automatically per stall after delivery.
                 </p>
-                <div className="flex items-center justify-center gap-2 pt-1 opacity-70">
-                  <span className="rounded-md border border-line px-2 py-1 text-[8.5px] font-bold">MTN MoMo</span>
-                  <span className="rounded-md border border-line px-2 py-1 text-[8.5px] font-bold">Airtel</span>
-                  <span className="rounded-md border border-line px-2 py-1 text-[8.5px] font-bold">VISA</span>
-                  <span className="rounded-md border border-line px-2 py-1 text-[8.5px] font-bold">Cash</span>
-                </div>
+                <PaymentBadges className="justify-center pt-1" />
               </div>
             </div>
 

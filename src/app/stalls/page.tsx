@@ -10,7 +10,7 @@ import { resolveCta } from "@/data/site-defaults";
 import { VendorCard } from "@/components/market/VendorCard";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
-import { CATEGORY_OPTIONS } from "@/data/seed";
+import { CATEGORY_OPTIONS } from "@/lib/market-categories";
 
 export default function StallsPage() {
   const { allVendors, allProducts, hydrated } = useMarket();

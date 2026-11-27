@@ -21,7 +21,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { CATEGORIES } from "@/data/seed";
+import { CATEGORIES } from "@/lib/market-categories";
 import { MegaMenuPanel, MobileMegaAccordion } from "@/components/layout/MegaMenu";
 import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { navItemHref } from "@/data/site-defaults";
@@ -29,6 +29,7 @@ import { useMarket } from "@/components/providers/MarketplaceProvider";
 import { cn } from "@/lib/utils";
 import { formatUGX } from "@/lib/cart";
 import { ProductArt } from "@/components/market/ProductArt";
+import { PaymentBadges } from "@/components/ui/PaymentBadges";
 
 function nextMarketDay(): Date {
   const now = new Date();
@@ -107,7 +108,7 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
     <form onSubmit={submit} className="relative w-full">
       <div
         className={cn(
-          "flex items-stretch overflow-hidden rounded-full border border-line bg-surface-2 transition focus-within:border-brand/60 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand/10",
+          "flex items-stretch overflow-hidden rounded-full border border-white/30 bg-white transition focus-within:border-white/70 focus-within:ring-4 focus-within:ring-white/20",
           mobile ? "h-11" : "h-11"
         )}
       >
@@ -154,13 +155,13 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
         </div>
         <button
           type="submit"
-          className="m-1 hidden items-center gap-1.5 rounded-full bg-brand px-5 text-xs font-semibold text-white transition hover:bg-brand-dark sm:flex"
+          className="m-1 hidden items-center gap-1.5 rounded-full bg-cta-dark px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-cta-dark-hover sm:flex"
         >
           <Search className="h-3.5 w-3.5" /> Search
         </button>
         <button
           type="submit"
-          className="m-1 flex items-center rounded-full bg-brand px-4 text-white sm:hidden"
+          className="m-1 flex items-center rounded-full bg-cta-dark px-4 text-white shadow-sm transition hover:bg-cta-dark-hover sm:hidden"
           aria-label="Search"
         >
           <Search className="h-4 w-4" />
@@ -264,14 +265,14 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-[15px] font-extrabold text-white shadow-[0_6px_18px_-6px_rgba(13,148,136,0.55)]">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[15px] font-extrabold text-brand-dark shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)]">
         Q
       </span>
       <span className={cn("flex-col leading-none", compact ? "hidden sm:flex" : "hidden sm:flex")}>
-        <span className="font-display text-[20px] font-extrabold tracking-tight text-navy">
+        <span className="font-display text-[20px] font-extrabold tracking-tight text-white">
           Quonnect
         </span>
-        <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.22em] text-brand">
+        <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.22em] text-teal-100">
           Online Market
         </span>
       </span>
@@ -286,7 +287,7 @@ export function Header() {
     hydrated,
     user,
     notifications,
-    logout,
+    signOut,
     allVendors,
   } = useMarket();
   const pathname = usePathname();
@@ -380,20 +381,20 @@ export function Header() {
       <div className="bg-navy text-white/70">
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-[11px] sm:px-6">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 font-medium text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
-              Live Market Day
-            </span>
-            <span className="hidden items-center gap-1.5 sm:flex">
+            <span className="hidden items-center gap-1.5 font-medium text-white sm:flex">
               <MapPin className="h-3 w-3" /> Lugogo Grounds, Kampala
             </span>
             <span className="hidden md:inline">{countdown}</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <PaymentBadges showLabel={false} className="hidden lg:flex" />
             <Link href="/orders" className="hidden transition hover:text-white sm:inline">Track order</Link>
             <Link href="/account?tab=claims" className="hidden transition hover:text-white md:inline">Buyer protection</Link>
             <span className="hidden h-3 w-px bg-white/20 sm:block" />
-            <Link href="/sell" className="flex items-center gap-1 font-semibold text-teal-300 transition hover:text-white">
+            <Link
+              href="/sell"
+              className="flex items-center gap-1 rounded-full bg-cta-dark px-2.5 py-1 font-semibold text-white shadow-sm transition hover:bg-cta-dark-hover"
+            >
               <Store className="h-3 w-3" /> Sell on Quonnect
             </Link>
           </div>
@@ -403,8 +404,8 @@ export function Header() {
       {/* Main bar */}
       <div
         className={cn(
-          "border-b border-line bg-white/95 backdrop-blur-md transition-shadow",
-          scrolled && "shadow-[0_10px_30px_-24px_rgba(32,36,58,0.45)]"
+          "border-b border-brand-dark bg-brand-dark transition-shadow",
+          scrolled && "shadow-[0_10px_30px_-18px_rgba(0,0,0,0.45)]"
         )}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -418,34 +419,34 @@ export function Header() {
             <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
               <Link
                 href="/account?tab=watchlist"
-                className="relative hidden flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-muted transition hover:bg-surface hover:text-brand-dark sm:flex"
+                className="relative hidden flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white sm:flex"
               >
                 <Heart className="h-[19px] w-[19px]" />
                 <span>Wishlist</span>
                 {hydrated && watchlist.length > 0 && (
-                  <span className="absolute right-1 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-promo px-0.5 text-[8px] font-bold text-white">
+                  <span className="absolute right-1 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-sale px-0.5 text-[8px] font-bold text-white">
                     {watchlist.length}
                   </span>
                 )}
               </Link>
               <Link
                 href="/account?tab=notifications"
-                className="relative hidden flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-muted transition hover:bg-surface hover:text-brand-dark sm:flex"
+                className="relative hidden flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white sm:flex"
               >
                 <Bell className="h-[19px] w-[19px]" />
                 <span>Alerts</span>
                 {hydrated && unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-promo ring-2 ring-white" />
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-sale ring-2 ring-brand-dark" />
                 )}
               </Link>
               <Link
                 href="/cart"
-                className="relative flex flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-muted transition hover:bg-surface hover:text-brand-dark"
+                className="relative flex flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
               >
                 <ShoppingBag className="h-[19px] w-[19px]" />
                 <span>Cart</span>
                 {hydrated && totalCartQty > 0 && (
-                  <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
+                  <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[9px] font-bold text-brand-dark">
                     {totalCartQty}
                   </span>
                 )}
@@ -454,7 +455,7 @@ export function Header() {
               <div className="relative ml-1" ref={accountRef}>
                 <button
                   onClick={() => setAccountOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-2.5 transition hover:border-brand/50 hover:shadow-sm"
+                  className="flex items-center gap-2 rounded-full border border-white/40 bg-white py-1 pl-1 pr-2.5 transition hover:border-white hover:shadow-sm"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-[10px] font-bold text-brand-dark">
                     {user.role === "guest" ? <User className="h-3.5 w-3.5" /> : user.name.slice(0, 2).toUpperCase()}
@@ -509,10 +510,10 @@ export function Header() {
                           </Link>
                           <button
                             onClick={() => {
-                              logout();
+                              void signOut();
                               setAccountOpen(false);
                             }}
-                            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-promo hover:bg-promo-soft"
+                            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-sale hover:bg-sale-soft"
                           >
                             <LogOut className="h-4 w-4" /> Sign out
                           </button>
@@ -525,7 +526,7 @@ export function Header() {
 
               <button
                 onClick={() => setMobileOpen((v) => !v)}
-                className="rounded-lg p-2 text-navy transition hover:bg-surface md:hidden"
+                className="rounded-lg p-2 text-white transition hover:bg-white/10 md:hidden"
                 aria-label="Menu"
               >
                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -537,11 +538,11 @@ export function Header() {
             <HeaderSearch mobile />
           </div>
 
-          <div ref={megaRef} className="relative hidden border-t border-line/70 md:block">
+          <div ref={megaRef} className="relative hidden border-t border-white/15 md:block">
             <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto py-1">
               <Link
                 href="/search"
-                className="mr-1 flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-navy transition hover:bg-surface"
+                className="mr-1 flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-white transition hover:bg-white/10"
               >
                 <span className="flex h-4 w-4 flex-col items-center justify-center gap-[2px]">
                   <span className="h-[1.5px] w-3.5 rounded bg-current" />
@@ -563,8 +564,8 @@ export function Header() {
                       aria-haspopup="true"
                       aria-expanded={activeMega === megaKey}
                       className={cn(
-                        "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-[12px] font-medium transition hover:bg-surface hover:text-brand-dark",
-                        activeMega === megaKey ? "bg-surface text-brand-dark" : "text-muted"
+                        "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-[12px] font-medium transition hover:bg-white/10 hover:text-white",
+                        activeMega === megaKey ? "bg-white/15 text-white" : "text-white/80"
                       )}
                     >
                       {item.label}
@@ -583,15 +584,15 @@ export function Header() {
                     href={navItemHref(item)}
                     onClick={() => setActiveMega(null)}
                     className={cn(
-                      "whitespace-nowrap rounded-lg px-2.5 py-2 text-[12px] font-medium transition hover:bg-surface",
-                      item.accent ? "text-promo hover:text-promo" : "text-muted hover:text-brand-dark"
+                      "whitespace-nowrap rounded-lg px-2.5 py-2 text-[12px] font-medium transition hover:bg-white/10",
+                      item.accent ? "font-bold text-white" : "text-white/80 hover:text-white"
                     )}
                   >
                     {item.label}
                   </Link>
                 );
               })}
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap pl-3 text-[11px] font-medium text-brand-dark">
+              <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap pl-3 text-[11px] font-medium text-white/85">
                 <ShieldCheck className="h-3.5 w-3.5" /> Escrow protected
               </span>
             </nav>
@@ -632,7 +633,7 @@ export function Header() {
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     "block rounded-lg px-3 py-2 text-xs font-semibold transition hover:bg-surface",
-                    item.accent ? "text-promo" : "text-ink"
+                    item.accent ? "text-sale" : "text-ink"
                   )}
                 >
                   {item.label}
@@ -641,7 +642,7 @@ export function Header() {
             })}
           </div>
           <div className="mt-2 flex gap-2 border-t border-line pt-2">
-            <Link href="/sell" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-xs font-semibold text-white">
+            <Link href="/sell" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-cta-dark py-2.5 text-xs font-semibold text-white transition hover:bg-cta-dark-hover">
               <Sparkles className="h-3.5 w-3.5" /> Open your stall
             </Link>
             <Link href="/account" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-line py-2.5 text-xs font-semibold text-navy">

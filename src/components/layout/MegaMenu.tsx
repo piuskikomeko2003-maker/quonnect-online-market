@@ -76,15 +76,19 @@ export function MegaMenuPanel({
         {config && shown && visible && (
           <div key={shown} className="max-h-[calc(100vh-9rem)] animate-slide-up overflow-y-auto">
             <div className="flex items-center justify-between gap-4 border-b border-line/80 bg-white px-5 py-3 sm:px-6">
-              <div className="flex items-center gap-2.5">
+              <Link
+                href={categoryHref}
+                onClick={onClose}
+                className="group flex items-center gap-2.5 rounded-lg transition hover:opacity-80"
+              >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-dark">
                   <CategoryGlyph id={shown} className="h-4 w-4" />
                 </span>
                 <div className="leading-tight">
-                  <p className="font-display text-sm font-extrabold text-navy">Shop {categoryName(shown)}</p>
+                  <p className="font-display text-sm font-extrabold text-navy group-hover:text-brand-dark">Shop {categoryName(shown)}</p>
                   <p className="text-[11px] text-muted">Explore this category</p>
                 </div>
-              </div>
+              </Link>
               <Link
                 href={categoryHref}
                 onClick={onClose}
@@ -206,6 +210,14 @@ export function MobileMegaAccordion({
                 </Link>
               ))}
             </div>
+            <Link
+              href={`/search?category=${encodeURIComponent(megaKey)}`}
+              onClick={onNavigate}
+              className="flex items-center justify-between rounded-md bg-surface px-2 py-1.5 text-[11px] font-bold text-brand-dark transition hover:bg-brand-soft"
+            >
+              View all {label || categoryName(megaKey)}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
             <Link
               href={resolveCta(config.cta)}
               onClick={onNavigate}
