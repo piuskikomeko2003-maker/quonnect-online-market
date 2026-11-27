@@ -31,6 +31,7 @@ import {
   mapVendor,
 } from "@/lib/data/mappers";
 import { groupCartByVendor, cartCount } from "@/lib/cart";
+import { safeRedirectPath } from "@/lib/auth/errors";
 import { uid } from "@/lib/utils";
 import type { Json, ProductRow } from "@/types/database.types";
 import {
@@ -140,7 +141,12 @@ interface MarketContextValue extends MarketState {
   bidCount: (product: Product) => number;
   refresh: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ role: UserSession["role"] }>;
-  signUp: (input: SignUpInput) => Promise<{ needsConfirmation: boolean }>;
+  signUp: (input: SignUpInput) => Promise<{ needsConfirmation: boolean; alreadyRegistered: boolean }>;
+  detectAccount: (email: string, next?: string) => Promise<"existing" | "new">;
+  sendMagicLink: (email: string, next?: string) => Promise<void>;
+  signInWithProvider: (provider: "google" | "facebook" | "apple", next?: string) => Promise<void>;
+  sendPhoneOtp: (phone: string) => Promise<void>;
+  verifyPhoneOtp: (phone: string, token: string) => Promise<void>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -383,8 +389,41 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         }));
         cart = cartRows.map(mapCartLine);
         addresses = addressRows.map(mapAddress);
-        watchlist = watchRows;
-        following = followRows;
+        // Complete guest "wishlist" / "follow" actions after sign-in. The
+        // local list is additive, so only insert the ids missing from the
+        // account, then clear the guest copy to keep reloads idempotent.
+        const pendingWatch = guest.watchlist.filter((id) => !watchRows.includes(id));
+        const pendingFollow = guest.following.filter((id) => !followRows.includes(id));
+        for (const id of pendingWatch) {
+          try {
+            await account.toggleWatchlist(supabase, user.id, id);
+          } catch {
+            /* product may no longer exist */
+          }
+        }
+        for (const id of pendingFollow) {
+          try {
+            await account.toggleFollow(supabase, user.id, id);
+          } catch {
+            /* vendor may no longer exist */
+          }
+        }
+        if (pendingWatch.length || pendingFollow.length) {
+          try {
+            const raw = window.localStorage.getItem(GUEST_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw) as Partial<MarketState>;
+              window.localStorage.setItem(
+                GUEST_KEY,
+                JSON.stringify({ ...parsed, watchlist: [], following: [] })
+              );
+            }
+          } catch {
+            /* storage unavailable */
+          }
+        }
+        watchlist = Array.from(new Set([...watchRows, ...guest.watchlist]));
+        following = Array.from(new Set([...followRows, ...guest.following]));
         notifications = notificationRows.map(mapNotification);
 
         const [offerRows, claimRows, appRows, convoRows, bookingRows] = await Promise.all([
@@ -619,31 +658,119 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           ])
         : [null, null];
 
-      await load();
+      // Let `onAuthStateChange` hydrate the market in the background so the
+      // sign-in button can hand off to the destination without a long wait.
       return { role: roleFor(profile?.role, Boolean(vendor)) };
     },
-    [load, supabase]
+    [supabase]
   );
 
   const signUp = useCallback(
     async (input: SignUpInput) => {
+      const email = input.email.trim().toLowerCase();
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email: input.email.trim().toLowerCase(),
+        email,
         password: input.password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=/account`,
           data: {
-            full_name: input.fullName,
-            phone: input.phone,
+            full_name: input.fullName || email.split("@")[0],
+            phone: input.phone || null,
             account_type: input.businessName ? "vendor" : "customer",
             business_name: input.businessName ?? null,
           },
         },
       });
       if (signUpError) throw new Error(signUpError.message);
-      return { needsConfirmation: !data.session };
+
+      // Supabase returns a user with no identities when the email already
+      // exists (so it never reveals account existence). Treat that as a
+      // "sign in instead" signal rather than a fresh account.
+      const alreadyRegistered = (data.user?.identities?.length ?? 0) === 0;
+      return { needsConfirmation: !data.session && !alreadyRegistered, alreadyRegistered };
     },
     [supabase]
+  );
+
+  /**
+   * Single-entry account detection.
+   *
+   * `shouldCreateUser: false` asks Supabase to check for an existing identity.
+   * When the email exists it succeeds (and sends the one-time sign-in link we
+   * offer as an alternative to the password). When it does not, Supabase
+   * returns 422 "Signups not allowed for otp".
+   */
+  const detectAccount = useCallback(
+    async (email: string, next?: string): Promise<"existing" | "new"> => {
+      const address = email.trim().toLowerCase();
+      const redirect = safeRedirectPath(next, "/account");
+      const { error } = await supabase.auth.signInWithOtp({
+        email: address,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(redirect)}`,
+        },
+      });
+      if (!error) return "existing";
+      if (error.status === 422 || /signups not allowed for otp/i.test(error.message)) {
+        return "new";
+      }
+      const wrapped = new Error(error.message) as Error & { code?: string; status?: number };
+      wrapped.code = error.code;
+      wrapped.status = error.status;
+      throw wrapped;
+    },
+    [supabase]
+  );
+
+  const sendMagicLink = useCallback(
+    async (email: string, next?: string) => {
+      const redirect = safeRedirectPath(next, "/account");
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim().toLowerCase(),
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(redirect)}`,
+        },
+      });
+      if (error) throw new Error(error.message);
+    },
+    [supabase]
+  );
+
+  const signInWithProvider = useCallback(
+    async (provider: "google" | "facebook" | "apple", next?: string) => {
+      const redirect = safeRedirectPath(next, "/account");
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(redirect)}`,
+        },
+      });
+      if (error) throw new Error(error.message);
+    },
+    [supabase]
+  );
+
+  const sendPhoneOtp = useCallback(
+    async (phone: string) => {
+      const { error } = await supabase.auth.signInWithOtp({ phone: phone.trim() });
+      if (error) throw new Error(error.message);
+    },
+    [supabase]
+  );
+
+  const verifyPhoneOtp = useCallback(
+    async (phone: string, token: string) => {
+      const { error } = await supabase.auth.verifyOtp({
+        phone: phone.trim(),
+        token: token.trim(),
+        type: "sms",
+      });
+      if (error) throw new Error(error.message);
+      await load();
+    },
+    [load, supabase]
   );
 
   const signOut = useCallback(async () => {
@@ -1385,6 +1512,11 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     refresh: load,
     signIn,
     signUp,
+    detectAccount,
+    sendMagicLink,
+    signInWithProvider,
+    sendPhoneOtp,
+    verifyPhoneOtp,
     signOut,
     sendPasswordReset,
     updatePassword,

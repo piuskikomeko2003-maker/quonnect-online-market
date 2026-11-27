@@ -22,7 +22,9 @@ export function MobileTabBar() {
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/vendor") ||
     pathname?.startsWith("/sell/onboarding") ||
-    pathname?.startsWith("/login")
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/register") ||
+    pathname?.startsWith("/signup")
   ) {
     return null;
   }

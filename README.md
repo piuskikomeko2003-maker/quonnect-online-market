@@ -57,8 +57,10 @@ This repository is **Phase 1 of the Quonnect Online Market**: a fully interactiv
 | `/sell/onboarding` | Vendor KYC/onboarding wizard |
 | `/vendor` | Seller hub dashboard |
 | `/admin` | Super admin panel |
-| `/login` | Shared Supabase sign-in (email + password) |
-| `/signup` | Shared Supabase sign-up; optional vendor profile |
+| `/login` | Unified Quonnect sign-in / registration experience (modal + full page) |
+| `/register` | Same unified experience, opened as a full page |
+| `/signup` | Alias that redirects to `/register` |
+| `/terms` · `/privacy` | Consent pages linked from the auth footer |
 | `/forgot-password` | Supabase recovery email |
 | `/reset-password` | Set a new password from the recovery link |
 | `/auth/confirm` | Email / recovery link exchange |
@@ -138,7 +140,7 @@ The same credentials work in the Vendor App once its Phase 2 adaptation is appli
 
 ### Demo tips
 
-- Use `/login` demo buttons or the table above.
+- Use the seeded demo accounts from the table above (for example `sarah@quonnect.test` / `Quonnect123!`) in the unified sign-in flow.
 - Add items from two or more stalls to see the multi-vendor cart grouping and split escrow.
 - Vendor hub → Orders: move an order from paid → processing → dispatched → delivered. The customer then confirms delivery.
 - Place an order and check the vendor's `finance_entries` (transactions) — an `Online order` income row is created automatically and de-duplicated.

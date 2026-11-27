@@ -22,6 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useMarket } from "@/components/providers/MarketplaceProvider";
+import { useAuthDialog } from "@/components/auth/AuthDialog";
 import { ProductCard } from "@/components/market/ProductCard";
 import { VendorCard } from "@/components/market/VendorCard";
 import {
@@ -59,6 +60,7 @@ const OFFER_META: Record<OfferStatus, { label: string; tone: "teal" | "lime" | "
 
 export function AccountPage() {
   const router = useRouter();
+  const { openAuth } = useAuthDialog();
   const params = useSearchParams();
   const active = params.get("tab") ?? "overview";
   const {
@@ -145,7 +147,7 @@ export function AccountPage() {
           <p className="mt-1 text-xs text-muted">Your orders, saved stalls and protection in one place.</p>
         </div>
         {user.role === "guest" ? (
-          <Button href="/login">Sign in</Button>
+          <Button onClick={() => openAuth({ next: "/account" })}>Sign in</Button>
         ) : (
           <div className="flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5">
             <BadgeCheck className="h-4 w-4 text-teal-500" />

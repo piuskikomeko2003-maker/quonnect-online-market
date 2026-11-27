@@ -26,6 +26,7 @@ import { MegaMenuPanel, MobileMegaAccordion } from "@/components/layout/MegaMenu
 import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { navItemHref } from "@/data/site-defaults";
 import { useMarket } from "@/components/providers/MarketplaceProvider";
+import { useAuthDialog } from "@/components/auth/AuthDialog";
 import { cn } from "@/lib/utils";
 import { formatUGX } from "@/lib/cart";
 import { ProductArt } from "@/components/market/ProductArt";
@@ -291,6 +292,7 @@ export function Header() {
     allVendors,
   } = useMarket();
   const pathname = usePathname();
+  const { openAuth } = useAuthDialog();
   const { content } = useSiteContent();
   const navItems = content.navigation.filter((item) => item.enabled);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -347,6 +349,15 @@ export function Header() {
     }, 0);
     return () => clearTimeout(timer);
   }, [pathname]);
+
+  // The unified auth page owns the full viewport on these routes.
+  if (
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/register") ||
+    pathname?.startsWith("/signup")
+  ) {
+    return null;
+  }
 
   if (pathname?.startsWith("/admin") || pathname?.startsWith("/vendor") || pathname?.startsWith("/sell/onboarding")) {
     return (
@@ -454,7 +465,10 @@ export function Header() {
 
               <div className="relative ml-1" ref={accountRef}>
                 <button
-                  onClick={() => setAccountOpen((v) => !v)}
+                  onClick={() =>
+                    user.role === "guest" ? openAuth({ next: pathname || "/" }) : setAccountOpen((v) => !v)
+                  }
+                  aria-label={user.role === "guest" ? "Sign in or create an account" : "Open your account menu"}
                   className="flex items-center gap-2 rounded-full border border-white/40 bg-white py-1 pl-1 pr-2.5 transition hover:border-white hover:shadow-sm"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-[10px] font-bold text-brand-dark">
@@ -479,12 +493,15 @@ export function Header() {
                         <p className="mt-1 text-xs leading-relaxed text-muted">
                           Sign in to track orders, save stalls and check out faster.
                         </p>
-                        <Link
-                          href="/login"
+                        <button
+                          onClick={() => {
+                            setAccountOpen(false);
+                            openAuth({ next: pathname || "/" });
+                          }}
                           className="mt-3 flex w-full items-center justify-center rounded-xl bg-brand py-2.5 text-xs font-semibold text-white hover:bg-brand-dark"
                         >
                           Sign in or create account
-                        </Link>
+                        </button>
                       </div>
                     ) : (
                       <div className="p-3">
