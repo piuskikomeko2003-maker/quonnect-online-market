@@ -28,7 +28,6 @@ import { VendorCard } from "@/components/market/VendorCard";
 import { MarketDayCountdown, getNextMarketDay } from "@/components/market/MarketDayCountdown";
 import { ProductArt } from "@/components/market/ProductArt";
 import { CategoryStrip } from "@/components/market/CategoryStrip";
-import { Stars } from "@/components/ui/primitives";
 
 function SectionHead({
   eyebrow,
@@ -817,39 +816,6 @@ export default function HomePage() {
           </div>
         </div>
         {hydrated ? <ProductRow products={forYou} /> : <ProductSkeleton count={5} />}
-      </section>
-
-      {/* REVIEWS / TRUST */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <SectionHead
-          eyebrow="Buyer protection"
-          title="Trusted by shoppers and sellers"
-          subtitle="Every order is escrow protected, every stall is verified, and every review is from a real buyer."
-          href="/search?sort=rating"
-          linkLabel="Shop top rated"
-        />
-        <div className="grid gap-3 md:grid-cols-3">
-          {[
-            { quote: "I ordered from three stalls in one checkout and everything arrived together. The escrow thing finally made me trust online shopping.", name: "Aisha K.", role: "Buyer · Ntinda", rating: 5 },
-            { quote: "Setting up my stall took an afternoon. The seller hub tells me exactly what to pack and when the money lands.", name: "Nakato J.", role: "Vendor · Nakawa", rating: 5 },
-            { quote: "Paid with MTN MoMo, picked up at Market Day with a QR code. No haggling, no waiting for a rider.", name: "Moses B.", role: "Buyer · Kololo", rating: 4.8 },
-          ].map((review) => (
-            <figure key={review.name} className="rounded-2xl border border-line bg-white p-5 transition hover:shadow-card">
-              <Stars rating={review.rating} size={13} />
-              <blockquote className="mt-3 text-[13px] leading-relaxed text-navy/80">“{review.quote}”</blockquote>
-              <figcaption className="mt-4 flex items-center gap-2.5 border-t border-line pt-4">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-[10px] font-bold text-brand-dark">
-                  {review.name.slice(0, 2).toUpperCase()}
-                </span>
-                <div>
-                  <p className="text-[11.5px] font-semibold text-navy">{review.name}</p>
-                  <p className="text-[10px] text-muted">{review.role}</p>
-                </div>
-                <BadgeCheck className="ml-auto h-4 w-4 text-brand" />
-              </figcaption>
-            </figure>
-          ))}
-        </div>
       </section>
 
       {/* SELLER CTA */}
