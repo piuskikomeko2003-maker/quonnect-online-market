@@ -46,7 +46,7 @@ const PAYMENT_METHODS = [
   { id: "MTN Mobile Money", label: "MTN Mobile Money", sub: "Approve the prompt on your phone", icon: Smartphone, accent: "#F5C542" },
   { id: "Airtel Money", label: "Airtel Money", sub: "Approve the prompt on your phone", icon: Wallet, accent: "#D94A3D" },
   { id: "Card", label: "Visa / Mastercard", sub: "Secure 3-D Secure checkout", icon: CreditCard, accent: "#1F3A5F" },
-  { id: "Bank transfer", label: "Bank transfer", sub: "Centenary, Stanbic, DFCU", icon: Landmark, accent: "#0F766E" },
+  { id: "Bank transfer", label: "Bank transfer", sub: "Centenary, Stanbic, DFCU", icon: Landmark, accent: "#171717" },
 ];
 
 export function CheckoutPage() {

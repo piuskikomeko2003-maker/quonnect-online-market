@@ -218,7 +218,7 @@ function HeroCarousel() {
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
             onTouchStart={pauseTemporarily}
-            className="group relative overflow-hidden rounded-3xl bg-navy shadow-[0_24px_50px_-32px_rgba(15,118,110,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
+            className="group relative overflow-hidden rounded-3xl bg-navy shadow-[0_24px_50px_-32px_rgba(0,0,0,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
           >
             <div
               className="flex h-[390px] transition-transform duration-700 ease-out sm:h-[420px] lg:h-[432px]"
@@ -626,7 +626,7 @@ export default function HomePage() {
 
           <Link
             href="/search?q=honey"
-            className="group relative overflow-hidden rounded-2xl border border-brand/10 bg-[linear-gradient(145deg,#E5F5F3_0%,#F7FBFA_65%)] p-6 transition hover:shadow-card sm:p-8"
+            className="group relative overflow-hidden rounded-2xl border border-brand/10 bg-[linear-gradient(145deg,#F5F5F5_0%,#FAFAFA_65%)] p-6 transition hover:shadow-card sm:p-8"
           >
             <span className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/40 blur-2xl" />
             <span className="relative inline-flex items-center gap-1 rounded-full bg-promo px-2.5 py-1 text-[10px] font-bold text-white">
@@ -878,7 +878,7 @@ export default function HomePage() {
 
       {/* SELLER CTA */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#0F766E_0%,#0D9488_55%,#14B8A6_100%)] p-6 text-white sm:p-10">
+        <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#000000_0%,#171717_55%,#404040_100%)] p-6 text-white sm:p-10">
           <div className="texture-dots absolute inset-0 opacity-20" />
           <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">

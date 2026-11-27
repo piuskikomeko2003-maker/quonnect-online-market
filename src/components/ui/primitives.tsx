@@ -10,7 +10,7 @@ type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-teal-700 text-white shadow-[0_8px_20px_-10px_rgba(13,148,136,0.65)] hover:bg-teal-900 disabled:bg-teal-700/50",
+    "bg-teal-700 text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)] hover:bg-teal-900 disabled:bg-teal-700/50",
   lime: "bg-lime text-navy hover:bg-[#14b8a6] shadow-sm",
   outline:
     "border border-navy/15 text-navy bg-white hover:border-teal-700 hover:text-teal-700",
@@ -94,7 +94,7 @@ export function Badge({
 
 export function Avatar({
   initials,
-  bg = "#0D9488",
+  bg = "#171717",
   size = "md",
   className,
 }: {

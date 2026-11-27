@@ -5,9 +5,9 @@
 :root {
   /* Connect brand palette */
   --white: #ffffff;
-  --teal: #0d9488;
-  --teal-dark: #0f766e;
-  --teal-soft: #e5f5f3;
+  --teal: #171717;
+  --teal-dark: #000000;
+  --teal-soft: #f5f5f5;
   --red: #d93636;
   --red-soft: #fcebec;
   --navy: #20243a;
@@ -17,11 +17,16 @@
   --line: #e8ecef;
 
   /* Legacy token names kept so existing components inherit the new system */
-  --teal-950: #20243a;
-  --teal-900: #0f766e;
-  --teal-700: #0d9488;
-  --teal-500: #14b8a6;
-  --teal-100: #e5f5f3;
+  --teal-950: #000000;
+  --teal-900: #000000;
+  --teal-800: #0a0a0a;
+  --teal-700: #171717;
+  --teal-600: #404040;
+  --teal-500: #737373;
+  --teal-300: #d4d4d4;
+  --teal-200: #e5e5e5;
+  --teal-100: #f5f5f5;
+  --teal-50: #fafafa;
   --sand: #f0f5f7;
   --sand-2: #e8eef1;
   --lime: #2dd4bf;
@@ -32,11 +37,16 @@
 }
 
 @theme {
-  --color-teal-950: #20243a;
-  --color-teal-900: #0f766e;
-  --color-teal-700: #0d9488;
-  --color-teal-500: #14b8a6;
-  --color-teal-100: #e5f5f3;
+  --color-teal-950: #000000;
+  --color-teal-900: #000000;
+  --color-teal-800: #0a0a0a;
+  --color-teal-700: #171717;
+  --color-teal-600: #404040;
+  --color-teal-500: #737373;
+  --color-teal-300: #d4d4d4;
+  --color-teal-200: #e5e5e5;
+  --color-teal-100: #f5f5f5;
+  --color-teal-50: #fafafa;
   --color-sand: #f0f5f7;
   --color-sand-2: #e8eef1;
   --color-lime: #2dd4bf;
@@ -46,9 +56,9 @@
   --color-amber: #e0a800;
   --color-danger: #d93636;
 
-  --color-brand: #0d9488;
-  --color-brand-dark: #0f766e;
-  --color-brand-soft: #e5f5f3;
+  --color-brand: #171717;
+  --color-brand-dark: #000000;
+  --color-brand-soft: #f5f5f5;
   --color-navy: #20243a;
 
   /* Action system — orange is reserved for things a shopper can do. */
@@ -101,8 +111,8 @@ h4,
 }
 
 ::selection {
-  background: #ccfbf1;
-  color: #20243a;
+  background: #e5e5e5;
+  color: #000000;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -187,13 +197,13 @@ h4,
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.45);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(13, 148, 136, 0);
+    box-shadow: 0 0 0 8px rgba(0, 0, 0, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
   }
 }
 
@@ -242,5 +252,5 @@ h4,
 }
 
 input[type="range"] {
-  accent-color: #0d9488;
+  accent-color: #171717;
 }

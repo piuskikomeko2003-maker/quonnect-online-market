@@ -159,7 +159,7 @@ export function AccountPage() {
         <aside className="lg:sticky lg:top-32">
           <div className="card-surface overflow-hidden">
             <div className="bg-teal-950 p-4 text-white">
-              <Avatar initials={user.name ? user.name.slice(0, 2).toUpperCase() : "Q"} bg="#0D9488" size="lg" />
+              <Avatar initials={user.name ? user.name.slice(0, 2).toUpperCase() : "Q"} bg="#171717" size="lg" />
               <p className="mt-2 text-sm font-bold">{user.name || "Guest shopper"}</p>
               <p className="text-[10px] text-white/55">{user.phone || "Sign in to save your details"}</p>
               <div className="mt-2 flex items-center gap-1 text-[9px] font-bold text-lime"><ShieldCheck className="h-3 w-3" /> Buyer protection active</div>

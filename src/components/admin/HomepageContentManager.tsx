@@ -1149,7 +1149,7 @@ function StallsBannerManager({
               onChange={(url) => patch((target) => { target.image = url; })}
               onClear={() => patch((target) => { target.image = ""; })}
             />
-            <div className="relative overflow-hidden rounded-xl border border-line bg-[linear-gradient(120deg,#0F766E_0%,#0D9488_58%,#14B8A6_100%)] p-4 text-white">
+            <div className="relative overflow-hidden rounded-xl border border-line bg-[linear-gradient(120deg,#000000_0%,#171717_58%,#404040_100%)] p-4 text-white">
               {banner.image && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={banner.image} alt={banner.heading} className="absolute inset-0 h-full w-full object-cover" />

@@ -41,7 +41,7 @@ export default function StallsPage() {
         className={cn(
           "relative overflow-hidden border-b border-line",
           banner.enabled
-            ? "bg-[linear-gradient(120deg,#0F766E_0%,#0D9488_58%,#14B8A6_100%)]"
+            ? "bg-[linear-gradient(120deg,#000000_0%,#171717_58%,#404040_100%)]"
             : "bg-[linear-gradient(180deg,#F7FAFB_0%,#F0F5F7_100%)]"
         )}
       >

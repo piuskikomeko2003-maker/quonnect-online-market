@@ -70,7 +70,7 @@ export default function MarketDayRegisterPage() {
 
       {/* EVENT BANNER */}
       <section className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-        <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_45px_-32px_rgba(15,118,110,0.55)]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_45px_-32px_rgba(0,0,0,0.55)]">
           <Image
             src="/banners/kampala-christmas-market-day.png"
             alt={`${MARKET_DAY_EVENT.name} banner`}

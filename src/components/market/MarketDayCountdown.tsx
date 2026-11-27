@@ -128,7 +128,7 @@ export function MarketDayCountdown({ className }: { className?: string }) {
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.85fr)]">
           {/* EVENT BANNER */}
-          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_45px_-32px_rgba(15,118,110,0.55)] lg:row-span-2">
+          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_45px_-32px_rgba(0,0,0,0.55)] lg:row-span-2">
             <Image
               src="/banners/kampala-christmas-market-day.png"
               alt="Kampala Christmas Market Day — a Quonnect Market Day event"
@@ -140,7 +140,7 @@ export function MarketDayCountdown({ className }: { className?: string }) {
           </div>
 
           {/* COUNTDOWN */}
-          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(115deg,#20243A_0%,#163B3A_55%,#0F766E_100%)] px-4 py-4 shadow-[0_20px_50px_-30px_rgba(15,118,110,0.75)] sm:px-5 sm:py-5">
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(115deg,#20243A_0%,#0A0A0A_55%,#171717_100%)] px-4 py-4 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.75)] sm:px-5 sm:py-5">
             <div className="texture-dots pointer-events-none absolute inset-0 opacity-25" />
             <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-teal-500/20 blur-3xl" />
 
